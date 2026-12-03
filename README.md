@@ -24,7 +24,7 @@ Vite legge `.env` solo all'avvio: dopo averlo modificato, riavvia `npm run dev`.
 
 ## Avvio
 
-\`\`\`bash
+```bash
 npm install
 npm run dev
-\`\`\`
+```
