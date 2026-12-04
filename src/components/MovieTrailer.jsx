@@ -1,21 +1,8 @@
 import { Component } from 'react';
 import { Button, Ratio, Spinner } from 'react-bootstrap';
 import { FaExternalLinkAlt, FaYoutube } from 'react-icons/fa';
-import { tmdbUrl } from '../config.js';
-
-const scegliTrailer = (video) => {
-	const youtube = video.filter(
-		(v) => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'),
-	);
-
-	return (
-		youtube.find((v) => v.iso_639_1 === 'it' && v.official) ||
-        youtube.find((v) => v.official) ||
-		youtube.find((v) => v.iso_639_1 === 'it') ||
-		youtube[0] ||
-		null
-	);
-};
+import { tmdbUrl } from '../data/config.js';
+import { scegliTrailer } from '../data/dettagli.js';
 
 class MovieTrailer extends Component {
 	state = {

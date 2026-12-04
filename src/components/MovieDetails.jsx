@@ -1,8 +1,6 @@
 import { Component } from 'react';
 import { Alert, Badge, Col, Row, Spinner } from 'react-bootstrap';
-import { checkOmdb, omdbUrl } from '../config.js';
-const valido = (campo) => campo && campo !== 'N/A';
-const cacheDettagli = new Map();
+import { getDettaglio, valido } from '../data/dettagli.js';
 
 class MovieDetails extends Component {
 	state = {
@@ -14,16 +12,6 @@ class MovieDetails extends Component {
 	controller = null;
 
 	getDetails = async () => {
-		const { movieId } = this.props;
-
-		if (cacheDettagli.has(movieId)) {
-			this.setState({
-				dettaglio: cacheDettagli.get(movieId),
-				isLoading: false,
-			});
-			return;
-		}
-
 		this.controller?.abort();
 		this.controller = new AbortController();
 		const { signal } = this.controller;
@@ -31,15 +19,7 @@ class MovieDetails extends Component {
 		this.setState({ isLoading: true, error: null });
 
 		try {
-			const response = await fetch(
-				omdbUrl({ i: this.props.movieId, plot: 'full' }),
-				{ signal },
-			);
-			if (!response.ok) {
-				throw new Error(`HTTP ${response.status}`);
-			}
-			const data = checkOmdb(await response.json());
-			cacheDettagli.set(movieId, data);
+			const data = await getDettaglio(this.props.movieId, signal);
 			this.setState({ dettaglio: data });
 		} catch (err) {
 			if (err.name !== 'AbortError') {

@@ -7,7 +7,7 @@ import {
 	ListGroup,
 	Spinner,
 } from 'react-bootstrap';
-import { COMMENTS_URL, TOKEN, authHeaders } from '../config.js';
+import { COMMENTS_URL, TOKEN, authHeaders } from '../data/config.js';
 
 const initialComment = { comment: '', rate: '1' };
 

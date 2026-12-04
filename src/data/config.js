@@ -28,3 +28,7 @@ export const checkOmdb = (data) => {
 	if (data.Response === 'False') throw new Error(data.Error);
 	return data;
 };
+
+// le immagini di TMDB arrivano come percorso parziale: w1280 basta per uno sfondo
+export const tmdbImg = (percorso, dimensione = 'w1280') =>
+	percorso ? `https://image.tmdb.org/t/p/${dimensione}${percorso}` : null;

@@ -15,25 +15,65 @@ body {
 .poster {
 	aspect-ratio: 2 / 3;
 	object-fit: cover;
-	transition: transform 0.3s;
-	cursor: pointer;
 }
 
-.poster:hover {
-	transform: scale(1.12);
+.card-film {
 	position: relative;
-	z-index: 1;
+	cursor: pointer;
+	transition: transform 0.3s;
 }
 
-.btn-netflix {
-	background-color: var(--netflix-rosso);
-	border-color: var(--netflix-rosso);
-	color: #fff;
+.card-film .info-hover {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 100%;
+	background-color: #232323;
+	padding: 0.5rem;
+	border-radius: 0 0 0.25rem 0.25rem;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.2s;
 }
 
-.btn-netflix:hover,
-.btn-netflix:focus {
-	background-color: var(--netflix-rosso-chiaro);
-	border-color: var(--netflix-rosso-chiaro);
-	color: #fff;
+@media (hover: hover) {
+	.card-film:hover {
+		transform: scale(1.12);
+		z-index: 2;
+		filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.9));
+	}
+
+	.card-film:hover .info-hover {
+		opacity: 1;
+		pointer-events: auto;
+	}
+}
+
+.hero {
+	background-size: cover;
+	background-position: center top;
+}
+
+.hero-velo {
+	min-height: 60vh;
+	display: flex;
+	align-items: flex-end;
+	padding-bottom: 2rem;
+	background-image:
+		linear-gradient(
+			to top,
+			#141414 0%,
+			rgba(20, 20, 20, 0.5) 45%,
+			transparent 100%
+		),
+		linear-gradient(to right, rgba(20, 20, 20, 0.9) 0%, transparent 65%);
+}
+
+.hero-trama {
+	max-width: 36rem;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
 }

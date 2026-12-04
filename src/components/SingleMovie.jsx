@@ -1,8 +1,5 @@
 import { Component } from 'react';
-import { Modal } from 'react-bootstrap';
-import CommentArea from './CommentArea.jsx';
-import MovieDetails from './MovieDetails.jsx';
-import MovieTrailer from './MovieTrailer.jsx';
+import MovieModal from './MovieModal.jsx';
 
 class SingleMovie extends Component {
 	state = {
@@ -13,50 +10,46 @@ class SingleMovie extends Component {
 	chiudi = () => this.setState({ selected: false });
 
 	render() {
-		const { movie } = this.props;
+		const { movie, scheda } = this.props;
 		const { selected } = this.state;
 		const haLocandina = movie.Poster && movie.Poster !== 'N/A';
 
 		return (
 			<>
-				{haLocandina ? (
-					<img
-						src={movie.Poster}
-						alt={movie.Title}
-						className='poster w-100'
-						onClick={this.apri}
-					/>
-				) : (
-					<div
-						className='poster w-100 d-flex align-items-center justify-content-center bg-secondary text-center small p-2'
-						onClick={this.apri}
-					>
-						{movie.Title}
-					</div>
-				)}
+				<div className='card-film' onClick={this.apri}>
+					{haLocandina ? (
+						<img
+							src={movie.Poster}
+							alt={movie.Title}
+							className='poster w-100'
+						/>
+					) : (
+						<div className='poster w-100 d-flex align-items-center justify-content-center bg-secondary text-center small p-2'>
+							{movie.Title}
+						</div>
+					)}
 
-				<Modal
+					<div className='info-hover small'>
+						<p className='fw-semibold mb-1 text-truncate'>{movie.Title}</p>
+						<p className='text-secondary mb-0'>
+							{movie.Year} · {movie.Type === 'series' ? 'Serie' : 'Film'}
+							{scheda?.durata ? ` · ${scheda.durata}` : ''}
+						</p>
+						{scheda?.generi && (
+							<p className='text-secondary mb-0 text-truncate'>
+								{scheda.generi}
+							</p>
+						)}
+					</div>
+				</div>
+
+				<MovieModal
+					movieId={movie.imdbID}
+					title={movie.Title}
+					year={movie.Year}
 					show={selected}
 					onHide={this.chiudi}
-					size='lg'
-					contentClassName='bg-dark text-white'
-					centered
-					scrollable
-				>
-					<Modal.Header closeButton>
-						<Modal.Title className='h5'>{movie.Title}</Modal.Title>
-					</Modal.Header>
-					<Modal.Body>
-						<MovieTrailer
-							movieId={movie.imdbID}
-							title={movie.Title}
-							year={movie.Year}
-						/>
-						<MovieDetails movieId={movie.imdbID} />
-						<hr />
-						<CommentArea movieId={movie.imdbID} />
-					</Modal.Body>
-				</Modal>
+				/>
 			</>
 		);
 	}
