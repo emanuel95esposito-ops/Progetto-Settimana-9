@@ -2,8 +2,25 @@
 
 Progetto settimanale della Settimana 9 del percorso Front-End EPICODE.
 
-Applicazione React ispirata all'interfaccia di Netflix: gallerie di film
-recuperate da OMDb, ricerca per titolo e recensioni in una modale.
+Clone della homepage di Netflix in React, con i film recuperati da
+[OMDb](https://www.omdbapi.com/).
+
+## Funzionalità
+
+### Richieste dalla traccia
+
+- Interfaccia della home page in componenti React: navbar, barra dei generi, footer
+- Tre gallerie — Harry Potter, Avengers, Star Wars — da sei film ciascuna
+- Fetch da OMDb al caricamento di ogni galleria
+
+### Extra
+
+- Loader e gestione degli errori per ogni galleria, indipendenti fra loro
+  (nella traccia sono marcati EXTRA)
+- Logo responsive: monogramma sotto i 576px, scritta completa sopra
+- Annullamento della richiesta in corso con `AbortController`
+- Segnaposto per i film che OMDb restituisce senza locandina
+- Ingrandimento del poster al passaggio del mouse
 
 ## Stack
 
@@ -28,3 +45,18 @@ Vite legge `.env` solo all'avvio: dopo averlo modificato, riavvia `npm run dev`.
 npm install
 npm run dev
 ```
+
+## Stato
+
+- [x] Setup del progetto
+- [x] Layout statico — navbar, barra dei generi, footer
+- [x] Tre gallerie con fetch da OMDb, loader e gestione errori
+- [ ] Modale con le recensioni — lettura, inserimento, eliminazione
+- [ ] Ricerca per titolo
+- [ ] Rifiniture — responsive delle gallerie e anteprima nel README
+
+## Versioni
+
+| Tag | Contenuto |
+|---|---|
+| `v1.0.0` | traccia completa: tre gallerie con fetch da OMDb, loader e gestione errori |
