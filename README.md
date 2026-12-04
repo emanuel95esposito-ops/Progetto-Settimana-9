@@ -25,6 +25,8 @@ Clone della homepage di Netflix in React, con i film recuperati da
 - Modale con le recensioni del film — lettura, inserimento ed eliminazione
 - Ricerca per titolo nella navbar: Invio per cercare, campo vuoto per tornare alle gallerie
 - Navbar responsive: fra 768 e 991px le voci in eccesso passano in un menu «Altro», sotto i 768 in quello a scomparsa
+- Scheda di dettaglio nella modale: trama, generi, durata, classificazione d'età, voto IMDb, cast e regia
+- Trailer riprodotto nella modale, preso da TMDB e incorporato da YouTube, con ripiego sulla ricerca YouTube quando manca
 
 ## Stack
 
@@ -35,11 +37,12 @@ Clone della homepage di Netflix in React, con i film recuperati da
 
 ## Configurazione
 
-L'applicazione usa due API, entrambe con credenziali personali. Copia
-`.env.example` in `.env` e compila i due valori:
+L'applicazione usa tre API, tutte con credenziali personali. Copia
+`.env.example` in `.env` e compila i tre valori:
 
 - `VITE_OMDB_KEY` — da `omdbapi.com/apikey.aspx`
 - `VITE_API_TOKEN` — token personale, dalla piattaforma EPICODE
+- `VITE_TMDB_KEY` — chiave v3 da `themoviedb.org/settings/api`
 
 Vite legge `.env` solo all'avvio: dopo averlo modificato, riavvia `npm run dev`.
 
@@ -67,3 +70,14 @@ npm run dev
 | `v1.1.0` | modale con le recensioni: lettura, inserimento ed eliminazione |
 | `v1.2.0` | ricerca per titolo nella navbar |
 | `v1.3.0` | rifiniture: tre colonne sui tablet, menu «Altro» nella navbar, anteprima nel README |
+
+## Crediti
+
+- Dati dei film: [OMDb API](https://www.omdbapi.com/)
+- Trailer e metadati aggiuntivi: [TMDB](https://www.themoviedb.org/)
+- Recensioni: API didattica della piattaforma EPICODE
+
+> This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+Progetto didattico senza scopo di lucro. Netflix è un marchio registrato di
+Netflix, Inc.: questa è una riproduzione a scopo di esercizio, non affiliata.
