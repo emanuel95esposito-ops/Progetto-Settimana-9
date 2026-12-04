@@ -1,6 +1,8 @@
 import { Component } from 'react';
 import { Modal } from 'react-bootstrap';
 import CommentArea from './CommentArea.jsx';
+import MovieDetails from './MovieDetails.jsx';
+import MovieTrailer from './MovieTrailer.jsx';
 
 class SingleMovie extends Component {
 	state = {
@@ -33,13 +35,25 @@ class SingleMovie extends Component {
 					</div>
 				)}
 
-				<Modal show={selected} onHide={this.chiudi} contentClassName='bg-dark text-white' centered scrollable>
+				<Modal
+					show={selected}
+					onHide={this.chiudi}
+					size='lg'
+					contentClassName='bg-dark text-white'
+					centered
+					scrollable
+				>
 					<Modal.Header closeButton>
-						<Modal.Title className='h5'>
-							Recensioni · {movie.Title}
-						</Modal.Title>
+						<Modal.Title className='h5'>{movie.Title}</Modal.Title>
 					</Modal.Header>
 					<Modal.Body>
+						<MovieTrailer
+							movieId={movie.imdbID}
+							title={movie.Title}
+							year={movie.Year}
+						/>
+						<MovieDetails movieId={movie.imdbID} />
+						<hr />
 						<CommentArea movieId={movie.imdbID} />
 					</Modal.Body>
 				</Modal>

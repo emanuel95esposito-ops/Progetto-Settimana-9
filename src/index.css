@@ -1,5 +1,10 @@
+:root {
+	--netflix-rosso: #e50914;
+	--netflix-rosso-chiaro: #f6121d;
+}
+
 .netflix-rosso {
-	color: #d81f26;
+	color: var(--netflix-rosso);
 }
 
 body {
@@ -18,4 +23,17 @@ body {
 	transform: scale(1.12);
 	position: relative;
 	z-index: 1;
+}
+
+.btn-netflix {
+	background-color: var(--netflix-rosso);
+	border-color: var(--netflix-rosso);
+	color: #fff;
+}
+
+.btn-netflix:hover,
+.btn-netflix:focus {
+	background-color: var(--netflix-rosso-chiaro);
+	border-color: var(--netflix-rosso-chiaro);
+	color: #fff;
 }

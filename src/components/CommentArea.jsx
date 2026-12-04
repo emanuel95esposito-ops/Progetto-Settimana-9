@@ -168,7 +168,7 @@ class CommentArea extends Component {
 						</Form.Select>
 					</Form.Group>
 
-					<Button type='submit' disabled={isSaving}>
+					<Button type='submit' variant='netflix' disabled={isSaving}>
 						{isSaving ? 'Invio...' : 'Invia'}
 					</Button>
 
@@ -193,7 +193,7 @@ class CommentArea extends Component {
 				{!isLoading && !fetchError && (
 					<>
 						{comments.length === 0 && (
-							<Alert variant='info'>Nessuna recensione per questo libro</Alert>
+							<Alert variant='info'>Nessuna recensione per questo titolo</Alert>
 						)}
 
 						<ListGroup>

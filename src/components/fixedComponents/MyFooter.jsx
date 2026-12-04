@@ -37,7 +37,29 @@ const MyFooter = () => {
 					Service Code
 				</Button>
 
-				<p className='small mb-0'>© 1997-2026 Netflix, Inc.</p>
+				<p className='small mb-1'>© 1997-2026 Netflix, Inc.</p>
+
+				<p className='small mb-0'>
+					Dati dei film da{' '}
+					<a
+						href='https://www.omdbapi.com/'
+						target='_blank'
+						rel='noreferrer'
+						className='text-secondary'
+					>
+						OMDb
+					</a>
+					. This product uses the TMDB API but is not endorsed or certified by{' '}
+					<a
+						href='https://www.themoviedb.org/'
+						target='_blank'
+						rel='noreferrer'
+						className='text-secondary'
+					>
+						TMDB
+					</a>
+					.
+				</p>
 			</Container>
 		</footer>
 	);

@@ -6,6 +6,14 @@ export const omdbUrl = (params) =>
 		...params,
 	})}`;
 
+const TMDB_URL = 'https://api.themoviedb.org/3';
+
+export const tmdbUrl = (percorso, params = {}) =>
+	`${TMDB_URL}${percorso}?${new URLSearchParams({
+		api_key: import.meta.env.VITE_TMDB_KEY,
+		...params,
+	})}`;
+
 export const COMMENTS_URL =
 	'https://striveschool-api.herokuapp.com/api/comments/';
 
