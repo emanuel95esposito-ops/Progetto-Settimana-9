@@ -1,4 +1,4 @@
-# Progetto Settimana 9
+# Netflix in React
 
 Progetto settimanale della Settimana 9 del percorso Front-End EPICODE.
 
