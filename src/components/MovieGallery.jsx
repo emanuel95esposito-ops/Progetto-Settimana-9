@@ -71,7 +71,7 @@ class MovieGallery extends Component {
 				{!isLoading && !error && (
 					<Row className='g-2'>
 						{movies.map((movie) => (
-							<Col xs={6} md={3} lg={2} key={movie.imdbID}>
+							<Col xs={6} md={4} lg={2} key={movie.imdbID}>
 								<SingleMovie movie={movie} />
 							</Col>
 						))}

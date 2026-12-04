@@ -5,6 +5,8 @@ Progetto settimanale della Settimana 9 del percorso Front-End EPICODE.
 Clone della homepage di Netflix in React, con i film recuperati da
 [OMDb](https://www.omdbapi.com/).
 
+![La home page: navbar, tre gallerie e footer](docs/anteprima.jpg)
+
 ## Funzionalità
 
 ### Richieste dalla traccia
@@ -22,6 +24,7 @@ Clone della homepage di Netflix in React, con i film recuperati da
 - Ingrandimento del poster al passaggio del mouse
 - Modale con le recensioni del film — lettura, inserimento ed eliminazione
 - Ricerca per titolo nella navbar: Invio per cercare, campo vuoto per tornare alle gallerie
+- Navbar responsive: fra 768 e 991px le voci in eccesso passano in un menu «Altro», sotto i 768 in quello a scomparsa
 
 ## Stack
 
@@ -54,7 +57,7 @@ npm run dev
 - [x] Tre gallerie con fetch da OMDb, loader e gestione errori
 - [x] Modale con le recensioni — lettura, inserimento, eliminazione
 - [x] Ricerca per titolo
-- [ ] Rifiniture — responsive delle gallerie e anteprima nel README
+- [x] Rifiniture — responsive di gallerie e navbar, anteprima nel README
 
 ## Versioni
 
@@ -63,3 +66,4 @@ npm run dev
 | `v1.0.0` | traccia completa: tre gallerie con fetch da OMDb, loader e gestione errori |
 | `v1.1.0` | modale con le recensioni: lettura, inserimento ed eliminazione |
 | `v1.2.0` | ricerca per titolo nella navbar |
+| `v1.3.0` | rifiniture: tre colonne sui tablet, menu «Altro» nella navbar, anteprima nel README |
