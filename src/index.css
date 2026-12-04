@@ -1,0 +1,20 @@
+.netflix-rosso {
+	color: #d81f26;
+}
+
+body {
+	background-color: #141414;
+	color: #fff;
+}
+
+.poster {
+	aspect-ratio: 2 / 3;
+	object-fit: cover;
+	transition: transform 0.3s;
+}
+
+.poster:hover {
+	transform: scale(1.12);
+	position: relative;
+	z-index: 1;
+}
