@@ -9,8 +9,10 @@ export const omdbUrl = (params) =>
 export const COMMENTS_URL =
 	'https://striveschool-api.herokuapp.com/api/comments/';
 
+export const TOKEN = import.meta.env.VITE_API_TOKEN;
+
 export const authHeaders = () => ({
-	Authorization: `Bearer ${import.meta.env.VITE_API_TOKEN}`,
+	Authorization: `Bearer ${TOKEN}`,
 });
 
 // OMDb risponde 200 anche quando non trova nulla: l'errore sta nel campo Response
