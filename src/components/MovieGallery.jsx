@@ -13,6 +13,7 @@ class MovieGallery extends Component {
 	controller = null;
 
 	getMovies = async () => {
+		this.controller?.abort();
 		this.controller = new AbortController();
 		const { signal } = this.controller;
 
@@ -40,6 +41,12 @@ class MovieGallery extends Component {
 
 	componentDidMount() {
 		this.getMovies();
+	}
+
+	componentDidUpdate(prevProps) {
+		if (prevProps.query !== this.props.query) {
+			this.getMovies();
+		}
 	}
 
 	componentWillUnmount() {

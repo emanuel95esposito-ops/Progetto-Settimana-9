@@ -33,7 +33,7 @@ class SingleMovie extends Component {
 					</div>
 				)}
 
-				<Modal show={selected} onHide={this.chiudi} centered scrollable>
+				<Modal show={selected} onHide={this.chiudi} contentClassName='bg-dark text-white' centered scrollable>
 					<Modal.Header closeButton>
 						<Modal.Title className='h5'>
 							Recensioni · {movie.Title}

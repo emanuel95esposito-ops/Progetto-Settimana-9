@@ -1,9 +1,10 @@
-import { Container, Form, Nav, Navbar } from 'react-bootstrap';
+import { Container, Nav, Navbar } from 'react-bootstrap';
 import { FaBell, FaUser } from 'react-icons/fa';
 import { SiNetflix } from 'react-icons/si';
 import logoNetflix from '../../assets/img/netflix-logo.svg';
+import SearchBar from '../SearchBar.jsx';
 
-const MyNav = () => {
+const MyNav = ({ onSearch }) => {
 	return (
 		<Navbar expand='lg' variant='dark' className='bg-black'>
 			<Container fluid>
@@ -34,16 +35,12 @@ const MyNav = () => {
 						<Nav.Link href='#'>My List</Nav.Link>
 					</Nav>
 
-					<Form className='d-flex align-items-center gap-3'>
-						<Form.Control
-							type='search'
-							size='sm'
-							placeholder='Cerca e premi Invio'
-						/>
+					<div className='d-flex align-items-center gap-3'>
+						<SearchBar onSearch={onSearch} />
 						<span className='text-white small'>KIDS</span>
 						<FaBell className='text-white' />
 						<FaUser className='text-white' />
-					</Form>
+					</div>
 				</Navbar.Collapse>
 			</Container>
 		</Navbar>

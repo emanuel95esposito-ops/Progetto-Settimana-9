@@ -21,6 +21,7 @@ Clone della homepage di Netflix in React, con i film recuperati da
 - Segnaposto per i film che OMDb restituisce senza locandina
 - Ingrandimento del poster al passaggio del mouse
 - Modale con le recensioni del film — lettura, inserimento ed eliminazione
+- Ricerca per titolo nella navbar: Invio per cercare, campo vuoto per tornare alle gallerie
 
 ## Stack
 
@@ -52,7 +53,7 @@ npm run dev
 - [x] Layout statico — navbar, barra dei generi, footer
 - [x] Tre gallerie con fetch da OMDb, loader e gestione errori
 - [x] Modale con le recensioni — lettura, inserimento, eliminazione
-- [ ] Ricerca per titolo
+- [x] Ricerca per titolo
 - [ ] Rifiniture — responsive delle gallerie e anteprima nel README
 
 ## Versioni
@@ -61,3 +62,4 @@ npm run dev
 |---|---|
 | `v1.0.0` | traccia completa: tre gallerie con fetch da OMDb, loader e gestione errori |
 | `v1.1.0` | modale con le recensioni: lettura, inserimento ed eliminazione |
+| `v1.2.0` | ricerca per titolo nella navbar |
