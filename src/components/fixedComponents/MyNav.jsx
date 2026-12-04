@@ -1,4 +1,4 @@
-import { Container, Nav, Navbar, NavDropdown } from 'react-bootstrap';
+import { Button, Container, Nav, Navbar, NavDropdown } from 'react-bootstrap';
 import { FaBell, FaUser } from 'react-icons/fa';
 import { SiNetflix } from 'react-icons/si';
 import logoNetflix from '../../assets/img/netflix-logo.svg';
@@ -12,11 +12,17 @@ const voci = [
 	{ testo: 'My List' },
 ];
 
-const MyNav = ({ onSearch }) => {
+const MyNav = ({ onSearch, onHome, onKids }) => {
+	// href='#' lascerebbe un cancelletto nell'indirizzo a ogni click
+	const vaiAllaHome = (evento) => {
+		evento.preventDefault();
+		onHome();
+	};
+
 	return (
 		<Navbar expand='md' variant='dark' className='bg-black'>
 			<Container fluid>
-				<Navbar.Brand href='#' className='py-0'>
+				<Navbar.Brand href='#' className='py-0' onClick={vaiAllaHome}>
 					<SiNetflix
 						size={30}
 						className='netflix-rosso d-sm-none'
@@ -31,9 +37,37 @@ const MyNav = ({ onSearch }) => {
 				</Navbar.Brand>
 
 				<div className='d-flex align-items-center gap-3 ms-auto ms-md-3 me-2 me-md-0 order-md-last'>
-					<span className='text-white small'>KIDS</span>
-					<FaBell className='text-white' />
-					<FaUser className='text-white' />
+					<Button
+						variant='link'
+						className='text-white small p-0 text-decoration-none'
+						onClick={onKids}
+					>
+						KIDS
+					</Button>
+
+					<NavDropdown
+						id='notifiche'
+						align='end'
+						menuVariant='dark'
+						className='icona-nav'
+						title={<FaBell className='text-white' aria-label='Notifiche' />}
+					>
+						<NavDropdown.ItemText className='small text-secondary'>
+							Nessuna nuova notifica
+						</NavDropdown.ItemText>
+					</NavDropdown>
+
+					<NavDropdown
+						id='profilo'
+						align='end'
+						menuVariant='dark'
+						className='icona-nav'
+						title={<FaUser className='text-white' aria-label='Profilo' />}
+					>
+						<NavDropdown.ItemText className='small text-secondary'>
+							Non hai ancora un profilo
+						</NavDropdown.ItemText>
+					</NavDropdown>
 				</div>
 
 				<Navbar.Toggle aria-controls='menu-principale' />
@@ -45,6 +79,7 @@ const MyNav = ({ onSearch }) => {
 								href='#'
 								key={voce.testo}
 								active={!!voce.attiva}
+								onClick={voce.testo === 'Home' ? vaiAllaHome : undefined}
 								className={
 									voce.sempreVisibile ? '' : 'd-block d-md-none d-lg-block'
 								}

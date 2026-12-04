@@ -77,3 +77,80 @@ body {
 	-webkit-box-orient: vertical;
 	overflow: hidden;
 }
+
+/* le icone della barra aprono un menu: la freccetta di Bootstrap qui stona */
+.icona-nav .dropdown-toggle::after {
+	display: none;
+}
+
+.icona-nav .dropdown-toggle {
+	padding: 0;
+	display: flex;
+	align-items: center;
+}
+
+/* Bootstrap incolla i container fluid al bordo della finestra: Netflix
+   tiene un margine, che cresce con la larghezza dello schermo */
+.container-fluid {
+	padding-left: 1rem;
+	padding-right: 1rem;
+}
+
+@media (min-width: 768px) {
+	.container-fluid {
+		padding-left: 2rem;
+		padding-right: 2rem;
+	}
+}
+
+@media (min-width: 1400px) {
+	.container-fluid {
+		padding-left: 3.5rem;
+		padding-right: 3.5rem;
+	}
+}
+
+/* la prima e l'ultima card di ogni riga crescono verso l'interno:
+   con l'origine al centro uscirebbero dallo schermo e si taglierebbero.
+   l'origine sta sullo stato normale e non su :hover, altrimenti al
+   ritorno del mouse salterebbe al centro mentre lo scale sta ancora
+   animando, e la card farebbe uno scatto.
+   le colonne per riga cambiano col breakpoint e con la vista scelta,
+   quindi cambia anche quali card stanno sul bordo */
+.riga-film > :nth-child(odd) .card-film {
+	transform-origin: left center;
+}
+
+.riga-film > :nth-child(even) .card-film {
+	transform-origin: right center;
+}
+
+@media (min-width: 768px) {
+	.riga-film > :nth-child(n) .card-film {
+		transform-origin: center;
+	}
+
+	.riga-film > :nth-child(3n + 1) .card-film {
+		transform-origin: left center;
+	}
+
+	.riga-film > :nth-child(3n) .card-film {
+		transform-origin: right center;
+	}
+}
+
+/* sopra i 992 la vista fitta passa a sei colonne; quella larga resta
+   a tre, quindi le regole qui sopra le bastano gia' */
+@media (min-width: 992px) {
+	.riga-fitta > :nth-child(n) .card-film {
+		transform-origin: center;
+	}
+
+	.riga-fitta > :nth-child(6n + 1) .card-film {
+		transform-origin: left center;
+	}
+
+	.riga-fitta > :nth-child(6n) .card-film {
+		transform-origin: right center;
+	}
+}

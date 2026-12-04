@@ -1,6 +1,14 @@
 import { Button, Col, Container, Row } from 'react-bootstrap';
 import { FaFacebookF, FaInstagram, FaTwitter, FaYoutube } from 'react-icons/fa';
 
+// le icone social portano ai profili ufficiali Netflix
+const social = [
+	{ nome: 'Facebook', url: 'https://www.facebook.com/netflix', Icona: FaFacebookF },
+	{ nome: 'Instagram', url: 'https://www.instagram.com/netflix', Icona: FaInstagram },
+	{ nome: 'Twitter', url: 'https://twitter.com/netflix', Icona: FaTwitter },
+	{ nome: 'YouTube', url: 'https://www.youtube.com/netflix', Icona: FaYoutube },
+];
+
 const colonne = [
 	['Audio and Subtitles', 'Media Center', 'Privacy', 'Contact us'],
 	['Audio Description', 'Investor Relations', 'Legal Notices'],
@@ -13,10 +21,18 @@ const MyFooter = () => {
 		<footer className='text-secondary py-5'>
 			<Container>
 				<div className='d-flex gap-4 fs-5 mb-4'>
-					<FaFacebookF />
-					<FaInstagram />
-					<FaTwitter />
-					<FaYoutube />
+					{social.map(({ nome, url, Icona }) => (
+						<a
+							key={nome}
+							href={url}
+							target='_blank'
+							rel='noreferrer'
+							className='text-secondary'
+							title={`${nome} (si apre in una nuova scheda)`}
+						>
+							<Icona aria-label={nome} />
+						</a>
+					))}
 				</div>
 
 				<Row className='small'>

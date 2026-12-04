@@ -1,43 +1,24 @@
 import { Component } from 'react';
 import { Button, Ratio, Spinner } from 'react-bootstrap';
 import { FaExternalLinkAlt, FaYoutube } from 'react-icons/fa';
-import { tmdbUrl } from '../data/config.js';
-import { scegliTrailer } from '../data/dettagli.js';
+import { getScheda } from '../data/dettagli.js';
 
 class MovieTrailer extends Component {
 	state = {
-		trailer: null,
+		trailerKey: null,
 		isLoading: true,
 	};
 
-	controller = null;
-
+	// la chiave del video sta gia' nella scheda che la galleria ha precaricato:
+	// quasi sempre questa chiamata non tocca la rete
 	getTrailer = async () => {
-		this.controller?.abort();
-		this.controller = new AbortController();
-		const { signal } = this.controller;
-
 		try {
-			const response = await fetch(
-				tmdbUrl(`/movie/${this.props.movieId}`, {
-					append_to_response: 'videos',
-					include_video_language: 'it,en',
-				}),
-				{ signal },
-			);
-			if (!response.ok) {
-				throw new Error(`HTTP ${response.status}`);
-			}
-			const data = await response.json();
-			this.setState({ trailer: scegliTrailer(data.videos?.results || []) });
-		} catch (err) {
-			if (err.name !== 'AbortError') {
-				this.setState({ trailer: null });
-			}
+			const scheda = await getScheda(this.props.movieId);
+			this.setState({ trailerKey: scheda.trailerKey });
+		} catch {
+			this.setState({ trailerKey: null });
 		} finally {
-			if (!signal.aborted) {
-				this.setState({ isLoading: false });
-			}
+			this.setState({ isLoading: false });
 		}
 	};
 
@@ -45,12 +26,8 @@ class MovieTrailer extends Component {
 		this.getTrailer();
 	}
 
-	componentWillUnmount() {
-		this.controller?.abort();
-	}
-
 	render() {
-		const { trailer, isLoading } = this.state;
+		const { trailerKey, isLoading } = this.state;
 		const { title, year } = this.props;
 
 		if (isLoading) {
@@ -61,7 +38,7 @@ class MovieTrailer extends Component {
 			);
 		}
 
-		if (!trailer) {
+		if (!trailerKey) {
 			return (
 				<Button
 					variant='netflix'
@@ -85,12 +62,11 @@ class MovieTrailer extends Component {
 		return (
 			<Ratio aspectRatio='16x9' className='mb-3'>
 				<iframe
-					src={`https://www.youtube-nocookie.com/embed/${trailer.key}?autoplay=1&rel=0`}
+					src={`https://www.youtube-nocookie.com/embed/${trailerKey}?autoplay=1&rel=0`}
 					title={`Trailer di ${title}`}
 					allow='autoplay; encrypted-media; fullscreen; picture-in-picture'
 					allowFullScreen
-					className='rounded'
-				/>
+				></iframe>
 			</Ratio>
 		);
 	}

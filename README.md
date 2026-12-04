@@ -15,6 +15,9 @@ Clone della homepage di Netflix in React, con i film recuperati da
 - Tre gallerie — Harry Potter, Avengers, Star Wars — da sei film ciascuna
 - Fetch da OMDb al caricamento di ogni galleria
 
+> Dalla `v1.5.0` le tre gallerie fisse sono sostituite da sezioni per genere
+> prese da TMDB. La versione conforme alla traccia resta il tag `v1.0.0`.
+
 ### Extra
 
 - Loader e gestione degli errori per ogni galleria, indipendenti fra loro
@@ -23,10 +26,17 @@ Clone della homepage di Netflix in React, con i film recuperati da
 - Segnaposto per i film che OMDb restituisce senza locandina
 - Ingrandimento del poster al passaggio del mouse
 - Modale con le recensioni del film — lettura, inserimento ed eliminazione
-- Ricerca per titolo nella navbar: Invio per cercare, campo vuoto per tornare alle gallerie
+- Ricerca per titolo nella navbar: parte mentre si scrive, con 400ms di attesa fra un tasto e la chiamata; sotto i tre caratteri torna alle sezioni
 - Navbar responsive: fra 768 e 991px le voci in eccesso passano in un menu «Altro», sotto i 768 in quello a scomparsa
 - Scheda di dettaglio nella modale: trama, generi, durata, classificazione d'età, voto IMDb, cast e regia
 - Trailer riprodotto nella modale, preso da TMDB e incorporato da YouTube, con ripiego sulla ricerca YouTube quando manca
+- Hero con il titolo di tendenza della settimana: trailer in una modale e scheda completa
+- Scheda al passaggio del mouse sulle card: durata, tipo e generi, precaricata con la galleria
+- Sezioni per genere vero da TMDB, in italiano, al posto delle tre ricerche fisse
+- Menu «Genres» funzionante: undici generi di serie, con ritorno a tutte le sezioni
+- «KIDS» apre il catalogo per bambini; campanello e profilo aprono il proprio menu
+- Icone social del footer collegate ai profili ufficiali
+- Due densita' della griglia: sei copertine per riga o tre piu' grandi
 
 ## Stack
 
@@ -61,6 +71,10 @@ npm run dev
 - [x] Modale con le recensioni — lettura, inserimento, eliminazione
 - [x] Ricerca per titolo
 - [x] Rifiniture — responsive di gallerie e navbar, anteprima nel README
+- [x] Scheda di dettaglio e trailer nella modale
+- [x] Hero, scheda sull'hover, sezioni per genere e menu dei generi
+- [ ] Pagine vere con React Router
+- [ ] Accesso e lista personale
 
 ## Versioni
 
@@ -70,6 +84,8 @@ npm run dev
 | `v1.1.0` | modale con le recensioni: lettura, inserimento ed eliminazione |
 | `v1.2.0` | ricerca per titolo nella navbar |
 | `v1.3.0` | rifiniture: tre colonne sui tablet, menu «Altro» nella navbar, anteprima nel README |
+| `v1.4.0` | scheda di dettaglio e trailer nella modale, dati da TMDB |
+| `v1.5.0` | hero, scheda sull'hover, sezioni per genere, menu dei generi e icone della barra |
 
 ## Crediti
 

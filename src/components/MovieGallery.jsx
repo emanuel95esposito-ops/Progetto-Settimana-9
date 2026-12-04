@@ -1,7 +1,7 @@
 import { Component } from 'react';
 import { Alert, Col, Container, Row, Spinner } from 'react-bootstrap';
 import { checkOmdb, omdbUrl } from '../data/config.js';
-import { getScheda } from '../data/dettagli.js';
+import { getPerGenere, getScheda } from '../data/dettagli.js';
 import SingleMovie from './SingleMovie.jsx';
 
 class MovieGallery extends Component {
@@ -22,6 +22,15 @@ class MovieGallery extends Component {
 		this.setState({ isLoading: true, error: null });
 
 		try {
+			// una sezione per genere viene da TMDB e arriva gia' completa:
+			// titoli e schede in una volta sola, senza passare da OMDb
+			if (this.props.sezione) {
+				const { tipo, genere } = this.props.sezione;
+				const { movies, schede } = await getPerGenere(tipo, genere);
+				this.setState({ movies, schede });
+				return;
+			}
+
 			const response = await fetch(omdbUrl({ s: this.props.query }), {
 				signal,
 			});
@@ -60,7 +69,10 @@ class MovieGallery extends Component {
 	}
 
 	componentDidUpdate(prevProps) {
-		if (prevProps.query !== this.props.query) {
+		if (
+			prevProps.query !== this.props.query ||
+			prevProps.sezione !== this.props.sezione
+		) {
 			this.getMovies();
 		}
 	}
@@ -71,6 +83,8 @@ class MovieGallery extends Component {
 
 	render() {
 		const { movies, schede, isLoading, error } = this.state;
+		// la vista larga tiene tre copertine per riga, la fitta sei
+		const larga = this.props.vista === 'larga';
 
 		return (
 			<Container fluid as='section' className='mb-4'>
@@ -85,9 +99,11 @@ class MovieGallery extends Component {
 				{error && <Alert variant='danger'>Errore: {error}</Alert>}
 
 				{!isLoading && !error && (
-					<Row className='g-2'>
+					<Row
+						className={`g-2 riga-film ${larga ? 'riga-larga' : 'riga-fitta'}`}
+					>
 						{movies.map((movie) => (
-							<Col xs={6} md={4} lg={2} key={movie.imdbID}>
+							<Col xs={6} md={4} lg={larga ? 4 : 2} key={movie.imdbID}>
 								<SingleMovie movie={movie} scheda={schede[movie.imdbID]} />
 							</Col>
 						))}
