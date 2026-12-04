@@ -16,11 +16,11 @@ Clone della homepage di Netflix in React, con i film recuperati da
 ### Extra
 
 - Loader e gestione degli errori per ogni galleria, indipendenti fra loro
-  (nella traccia sono marcati EXTRA)
 - Logo responsive: monogramma sotto i 576px, scritta completa sopra
 - Annullamento della richiesta in corso con `AbortController`
 - Segnaposto per i film che OMDb restituisce senza locandina
 - Ingrandimento del poster al passaggio del mouse
+- Modale con le recensioni del film — lettura, inserimento ed eliminazione
 
 ## Stack
 
@@ -51,7 +51,7 @@ npm run dev
 - [x] Setup del progetto
 - [x] Layout statico — navbar, barra dei generi, footer
 - [x] Tre gallerie con fetch da OMDb, loader e gestione errori
-- [ ] Modale con le recensioni — lettura, inserimento, eliminazione
+- [x] Modale con le recensioni — lettura, inserimento, eliminazione
 - [ ] Ricerca per titolo
 - [ ] Rifiniture — responsive delle gallerie e anteprima nel README
 
@@ -60,3 +60,4 @@ npm run dev
 | Tag | Contenuto |
 |---|---|
 | `v1.0.0` | traccia completa: tre gallerie con fetch da OMDb, loader e gestione errori |
+| `v1.1.0` | modale con le recensioni: lettura, inserimento ed eliminazione |
