@@ -89,9 +89,9 @@ tappa alla cronologia: le altre la sostituiscono, cosi' il tasto indietro
 riporta alla pagina da cui si era partiti e non ripercorre la parola a ritroso.
 
 > `BrowserRouter` usa la History API, quindi gli indirizzi sono puliti ma il
-> server deve rispondere con `index.html` su ogni percorso. `npm run dev` e
-> `npm run preview` lo fanno gia'; un hosting statico come GitHub Pages
-> richiede una configurazione in piu'.
+> server deve rispondere con `index.html` su ogni percorso. In locale lo fanno
+> gia' `npm run dev` e `npm run preview`; per GitHub Pages ci pensa il
+> `404.html` descritto sotto.
 
 ## Accesso e lista
 
@@ -156,6 +156,33 @@ Vite legge `.env` solo all'avvio: dopo averlo modificato, riavvia `npm run dev`.
 npm install
 npm run dev
 ```
+
+## Pubblicazione
+
+Il sito sta su GitHub Pages, all'indirizzo
+<https://emanuel95esposito-ops.github.io/Progetto-Settimana-9/>, e si
+aggiorna a ogni push su `main` tramite il workflow in
+`.github/workflows/deploy.yml`.
+
+Pubblicare un'applicazione a pagina singola dentro una sottocartella richiede
+tre accorgimenti, tutti gia' in repository:
+
+- `base` in `vite.config.js` vale `/Progetto-Settimana-9/` quando si compila,
+  altrimenti script, stili e immagini punterebbero un livello troppo in alto.
+  Il discrimine e' `mode` e non `command`, perche' anche `npm run preview`
+  serve il build e deve comportarsi come in rete
+- `basename` di `BrowserRouter` legge lo stesso valore da
+  `import.meta.env.BASE_URL`, cosi' le rotte sanno dove comincia il sito
+- il workflow copia `index.html` in `404.html`: Pages serve file statici e non
+  conosce le rotte, quindi aprendo `/film` direttamente risponderebbe con la
+  pagina di errore. Dandogli la stessa pagina, l'applicazione parte lo stesso
+  e legge l'indirizzo da sola
+
+Le chiavi non stanno nella repository: il workflow le prende dai *Secrets* di
+GitHub Actions, con gli stessi nomi del `.env`. Essendo un'applicazione che
+gira nel browser, pero', le chiavi finiscono comunque nel codice servito al
+pubblico: vanno usate chiavi personali gratuite e revocabili, mai credenziali
+che valga la pena proteggere.
 
 ## Stato
 

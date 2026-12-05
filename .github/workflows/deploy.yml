@@ -1,0 +1,69 @@
+name: Deploy su GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# i permessi che servono a GitHub Pages per pubblicare
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# un deploy per volta: se arriva un push mentre il precedente e' in corso,
+# quello vecchio viene annullato
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # le chiavi non stanno nella repo: arrivano dai Secrets, in
+      # Settings -> Secrets and variables -> Actions. Un secret che non
+      # esiste diventa una stringa vuota, il build non si ferma
+      - run: npm run build
+        env:
+          VITE_OMDB_KEY: ${{ secrets.VITE_OMDB_KEY }}
+          VITE_TMDB_KEY: ${{ secrets.VITE_TMDB_KEY }}
+          VITE_API_TOKEN: ${{ secrets.VITE_API_TOKEN }}
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_SENDER_ID: ${{ secrets.VITE_FIREBASE_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+
+      # GitHub Pages serve file statici: non sa niente delle rotte di React
+      # Router, quindi aprendo /film direttamente risponderebbe 404. Dandogli
+      # la stessa pagina come 404.html, l'applicazione parte lo stesso e
+      # legge l'indirizzo da sola
+      - name: Stessa pagina anche per gli indirizzi profondi
+        run: cp dist/index.html dist/404.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
