@@ -70,8 +70,8 @@ class MovieGallery extends Component {
 
 	// una sezione per genere: prima la lista, poi i dettagli del primo gruppo
 	getSezione = async () => {
-		const { tipo, genere } = this.props.sezione;
-		const grezzi = await getListaGenere(tipo, genere);
+		const { tipo } = this.props.sezione;
+		const grezzi = await getListaGenere(this.props.sezione);
 		const { movies, schede } = await risolviTitoli(
 			tipo,
 			grezzi.slice(0, PER_GRUPPO),

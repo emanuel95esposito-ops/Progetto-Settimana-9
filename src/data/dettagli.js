@@ -86,12 +86,14 @@ export const getScheda = async (movieId) => {
 
 // la lista di /discover: una sola chiamata, titoli grezzi senza id IMDb.
 // diciotto bastano per tre schermate da sei
-export const getListaGenere = async (tipo, genere) => {
+export const getListaGenere = async ({ tipo, genere, ordina, filtri }) => {
 	const response = await fetch(
 		tmdbUrl(`/discover/${tipo}`, {
 			language: 'it-IT',
-			with_genres: genere,
-			sort_by: 'popularity.desc',
+			sort_by: ordina ?? 'popularity.desc',
+			// una sezione senza genere esiste: /novita guarda solo la data
+			...(genere ? { with_genres: genere } : {}),
+			...filtri,
 		}),
 	);
 	if (!response.ok) {

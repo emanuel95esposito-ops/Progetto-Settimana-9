@@ -45,6 +45,7 @@ Clone della homepage di Netflix in React, con i film recuperati da
 - «La mia lista»: bottone sulla copertina, elenco salvato sul proprio account e aggiornato in tempo reale
 - Messaggi d'errore in italiano per accesso e lista, al posto dei codici di Firebase
 - Indirizzi veri con React Router: ogni sezione, la ricerca e la lista hanno il proprio indirizzo, che si ricarica e si condivide, con una pagina dedicata agli indirizzi inesistenti
+- Pagine separate per serie e film, con i rispettivi elenchi di generi, e una pagina delle uscite recenti ordinata per data
 
 ## Responsive
 
@@ -63,16 +64,25 @@ link si puo' copiare e mandare a qualcuno.
 
 | Indirizzo | Cosa mostra |
 |---|---|
-| `/` | home: hero e quattro sezioni per genere |
+| `/` | home: hero e quattro sezioni miste, film e serie |
+| `/serie` | solo serie, quattro sezioni |
+| `/serie/:slug` | una sezione di serie, per esempio `/serie/commedia` |
+| `/film` | solo film, quattro sezioni |
+| `/film/:slug` | una sezione di film, per esempio `/film/horror` |
+| `/novita` | le uscite piu' recenti, film e serie |
 | `/cerca?q=titolo` | risultati della ricerca |
-| `/genere/:slug` | una sezione per genere, per esempio `/genere/commedia` |
 | `/kids` | il catalogo per bambini |
 | `/lista` | «La mia lista»; senza accesso invita a entrare |
+| `/genere/:slug` | indirizzo della `v2.0.0`, tenuto vivo: porta a `/serie/:slug` |
 | qualunque altro | pagina non trovata |
 
 Le pagine stanno in `src/pages/` e sono componenti sottili: leggono
 l'indirizzo e passano i dati ai componenti che c'erano gia'. `App` non decide
 piu' cosa mostrare — resta la cornice, con barra, generi, modale e footer.
+
+La barra sotto la navigazione segue la pagina: cambia il titolo e mostra i
+generi delle serie dentro `/serie`, quelli dei film dentro `/film`, e sparisce
+dove un genere non vorrebbe dire niente.
 
 La ricerca cambia l'indirizzo a ogni lettera, ma solo la prima aggiunge una
 tappa alla cronologia: le altre la sostituiscono, cosi' il tasto indietro
@@ -174,6 +184,7 @@ npm run dev
 | `v1.7.0` | scorrimento dei risultati oltre la prima pagina, copertine ridimensionate |
 | `v1.8.0` | accesso con Firebase, profilo con nome e «La mia lista» su Firestore |
 | `v2.0.0` | React Router: un indirizzo per ogni sezione, ricerca e lista compresa |
+| `v2.1.0` | pagine TV Shows, Movies e Recently Added con i loro contenuti |
 
 ## Crediti
 

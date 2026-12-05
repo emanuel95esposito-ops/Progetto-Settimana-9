@@ -5,13 +5,12 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import logoNetflix from '../../assets/img/netflix-logo.svg';
 import SearchBar from '../SearchBar.jsx';
 
-// 'to' e' l'indirizzo della voce. Chi non ce l'ha non porta da nessuna parte:
-// TV Shows, Movies e Recently Added sono ancora decorazione, come prima
+// 'to' e' l'indirizzo della voce: ora ce l'hanno tutte
 const voci = [
 	{ testo: 'Home', to: '/', sempreVisibile: true },
-	{ testo: 'TV Shows', sempreVisibile: true },
-	{ testo: 'Movies', sempreVisibile: true },
-	{ testo: 'Recently Added' },
+	{ testo: 'TV Shows', to: '/serie', sempreVisibile: true },
+	{ testo: 'Movies', to: '/film', sempreVisibile: true },
+	{ testo: 'Recently Added', to: '/novita' },
 	{ testo: 'My List', to: '/lista' },
 ];
 
@@ -30,11 +29,14 @@ const MyNav = ({ utente, onAccedi, onEsci }) => {
 		});
 
 	// Link al posto di <a href>: cambia l'indirizzo senza ricaricare la pagina.
-	// Le voci morte restano un'ancora che non fa niente
-	const propsDellaVoce = (voce) =>
-		voce.to
-			? { as: Link, to: voce.to, active: pathname === voce.to }
-			: { href: '#', onClick: (evento) => evento.preventDefault() };
+	// 'TV Shows' resta acceso anche dentro /serie/commedia, altrimenti
+	// scegliendo un genere la barra non direbbe piu' dove ci si trova.
+	// La home e' l'eccezione: con startsWith sarebbe accesa dappertutto
+	const propsDellaVoce = (voce) => ({
+		as: Link,
+		to: voce.to,
+		active: voce.to === '/' ? pathname === '/' : pathname.startsWith(voce.to),
+	});
 
 	return (
 		<Navbar expand='md' variant='dark' className='bg-black'>

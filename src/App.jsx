@@ -8,12 +8,17 @@ import MyNav from './components/fixedComponents/MyNav.jsx';
 import AuthModal from './auth/AuthModal.jsx';
 import { logout, osservaUtente } from './auth/auth.js';
 import { messaggioLista, osservaLista, salvaLista } from './auth/lista.js';
+import { generiFilm, generiTv } from './data/sezioni.js';
+import Film from './pages/Film.jsx';
 import Genere from './pages/Genere.jsx';
 import Home from './pages/Home.jsx';
 import Kids from './pages/Kids.jsx';
 import MiaLista from './pages/MiaLista.jsx';
 import NonTrovata from './pages/NonTrovata.jsx';
+import Novita from './pages/Novita.jsx';
 import Ricerca from './pages/Ricerca.jsx';
+import Serie from './pages/Serie.jsx';
+import VecchioGenere from './pages/VecchioGenere.jsx';
 
 // App non decide piu' cosa mostrare: quello lo dice l'indirizzo. Qui restano
 // la cornice — barra, generi, modale, footer — e i dati che valgono su tutte
@@ -119,9 +124,25 @@ class App extends Component {
 				    e raccoglie tutto quello che non ha trovato posto sopra */}
 				<Routes>
 					<Route path='/' element={<Home {...comuni} />} />
+
+					<Route path='/serie' element={<Serie {...comuni} />} />
+					<Route
+						path='/serie/:slug'
+						element={<Genere elenco={generiTv} {...comuni} />}
+					/>
+
+					<Route path='/film' element={<Film {...comuni} />} />
+					<Route
+						path='/film/:slug'
+						element={<Genere elenco={generiFilm} {...comuni} />}
+					/>
+
+					<Route path='/novita' element={<Novita {...comuni} />} />
 					<Route path='/cerca' element={<Ricerca {...comuni} />} />
-					<Route path='/genere/:slug' element={<Genere {...comuni} />} />
 					<Route path='/kids' element={<Kids {...comuni} />} />
+
+					{/* indirizzo della v2.0.0, tenuto vivo: porta a /serie/:slug */}
+					<Route path='/genere/:slug' element={<VecchioGenere />} />
 					<Route
 						path='/lista'
 						element={

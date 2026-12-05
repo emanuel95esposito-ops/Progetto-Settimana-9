@@ -1,20 +1,12 @@
 import Hero from '../components/Hero.jsx';
-import MovieGallery from '../components/MovieGallery.jsx';
 import { sezioniHome } from '../data/sezioni.js';
+import Elenco from './Elenco.jsx';
 
-// la pagina iniziale: l'hero e le quattro sezioni fisse
-const Home = ({ vista, perLaLista }) => (
+// la pagina iniziale: l'hero e quattro sezioni miste, film e serie insieme
+const Home = (props) => (
 	<>
 		<Hero />
-		{sezioniHome.map((sezione) => (
-			<MovieGallery
-				key={sezione.titolo}
-				title={sezione.titolo}
-				sezione={sezione}
-				vista={vista}
-				{...perLaLista}
-			/>
-		))}
+		<Elenco sezioni={sezioniHome} {...props} />
 	</>
 );
 
