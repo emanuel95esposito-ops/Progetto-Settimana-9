@@ -5,7 +5,7 @@ Progetto settimanale della Settimana 9 del percorso Front-End EPICODE.
 Clone della homepage di Netflix in React, con i film recuperati da
 [OMDb](https://www.omdbapi.com/).
 
-![La home page: navbar, tre gallerie e footer](docs/anteprima.jpg)
+![La home page: barra di navigazione, hero e sezioni per genere](docs/anteprima.jpg)
 
 ## Funzionalità
 
@@ -40,6 +40,15 @@ Clone della homepage di Netflix in React, con i film recuperati da
 - Strisce scorrevoli: diciotto titoli per sezione, caricati a gruppi di sei, con frecce e transizione lenta-veloce-lenta
 - Conteggio dei risultati sotto la barra di ricerca, al posto del messaggio d'errore quando non si trova nulla
 - Icona della scheda del browser con la N di Netflix
+
+## Responsive
+
+![La home a quattro larghezze, dal telefono al desktop](docs/responsive.jpg)
+
+Le fasce seguono i breakpoint di Bootstrap. La barra di navigazione cambia forma
+due volte — menu a scomparsa, menu «Altro», barra completa — e le copertine
+passano da tre a sei per schermata. Con le copertine grandi la scala e' la
+stessa spostata di un gradino: da due a cinque.
 
 ## Stack
 
