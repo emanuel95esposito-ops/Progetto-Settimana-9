@@ -12,13 +12,30 @@ const PER_GRUPPO = 6;
 // e dalla vista scelta. e' l'unica fonte del numero, il CSS lo riceve
 // come variabile invece di ricalcolarlo con i propri breakpoint
 const quantePerSchermata = (larga) => {
-	if (window.innerWidth < 768) {
-		return larga ? 2 : 3;
+	const larghezza = window.innerWidth;
+
+	// la vista larga ha bisogno di uno scalino in piu': con tre colonne
+	// fisse oltre i 992px la copertina cresce finche' non esce dallo schermo
+	if (larga) {
+		if (larghezza < 576) {
+			return 2;
+		}
+		if (larghezza < 992) {
+			return 3;
+		}
+		if (larghezza < 1400) {
+			return 4;
+		}
+		return 5;
 	}
-	if (window.innerWidth < 992) {
-		return larga ? 3 : 4;
+
+	if (larghezza < 576) {
+		return 3;
 	}
-	return larga ? 3 : 6;
+	if (larghezza < 992) {
+		return 4;
+	}
+	return 6;
 };
 
 // la prima e l'ultima copertina di ogni schermata crescono verso l'interno:
@@ -41,6 +58,7 @@ class MovieGallery extends Component {
 		movies: [],
 		schede: {},
 		totale: null,
+		paginaOmdb: 1,
 		pagina: 0,
 		perSchermata: quantePerSchermata(this.props.vista === 'larga'),
 		isLoading: true,
@@ -68,40 +86,53 @@ class MovieGallery extends Component {
 		});
 	};
 
-	// una ricerca per titolo: OMDb restituisce una pagina sola di risultati
-	getRicerca = async (signal) => {
-		const response = await fetch(omdbUrl({ s: this.props.query }), { signal });
+	// OMDb numera le pagine da 1 e ne restituisce dieci titoli ciascuna.
+	// 'Response: False' vuol dire 'non c'e' niente qui', non e' un errore di rete
+	chiediPagina = async (pagina, signal) => {
+		const response = await fetch(
+			omdbUrl({ s: this.props.query, page: pagina }),
+			{ signal },
+		);
 		if (!response.ok) {
 			throw new Error(`HTTP ${response.status}`);
 		}
 		const data = await response.json();
+		return data.Response === 'False' ? null : data;
+	};
 
-		// OMDb risponde 'Movie not found!' quando semplicemente non c'e' nulla:
-		// e' un risultato vuoto, non un errore da mostrare in rosso
-		if (data.Response === 'False') {
+	// le schede arrivano dopo i poster: l'hover non deve aspettare la rete
+	caricaSchede = async (titoli) => {
+		const nuove = {};
+		await Promise.all(
+			titoli.map(async (film) => {
+				try {
+					nuove[film.imdbID] = await getScheda(film.imdbID);
+				} catch {
+					nuove[film.imdbID] = null;
+				}
+			}),
+		);
+		this.setState((prev) => ({ schede: { ...prev.schede, ...nuove } }));
+	};
+
+	// una ricerca per titolo: la prima pagina subito, le altre quando servono
+	getRicerca = async (signal) => {
+		const data = await this.chiediPagina(1, signal);
+
+		if (!data) {
 			this.setState({ grezzi: [], movies: [], schede: {}, totale: 0 });
 			return;
 		}
 
-		const trovati = data.Search;
 		this.setState({
 			grezzi: [],
-			movies: trovati,
-			totale: Number(data.totalResults) || trovati.length,
+			movies: data.Search,
+			schede: {},
+			totale: Number(data.totalResults) || data.Search.length,
+			paginaOmdb: 1,
 		});
 
-		// le schede arrivano dopo i poster: l'hover non deve aspettare la rete
-		const schede = {};
-		await Promise.all(
-			trovati.map(async (film) => {
-				try {
-					schede[film.imdbID] = await getScheda(film.imdbID);
-				} catch {
-					schede[film.imdbID] = null;
-				}
-			}),
-		);
-		this.setState({ schede });
+		await this.caricaSchede(data.Search);
 	};
 
 	getMovies = async () => {
@@ -149,23 +180,70 @@ class MovieGallery extends Component {
 		}
 	};
 
+	// la pagina successiva di OMDb: dieci titoli in piu' in coda alla striscia
+	caricaProssimaPagina = async () => {
+		const prossima = this.state.paginaOmdb + 1;
+
+		this.setState({ caricandoAltri: true });
+		try {
+			const data = await this.chiediPagina(prossima, this.controller?.signal);
+
+			// OMDb dichiara piu' risultati di quanti ne sappia servire:
+			// correggo il totale invece di promettere titoli che non arriveranno
+			if (!data) {
+				this.setState((prev) => ({ totale: prev.movies.length }));
+				return;
+			}
+
+			this.setState((prev) => {
+				// lo stesso imdbID puo' ricomparire su due pagine, e due key
+				// uguali in React sono un guaio
+				const visti = new Set(prev.movies.map((film) => film.imdbID));
+				const nuovi = data.Search.filter((film) => !visti.has(film.imdbID));
+				return {
+					movies: [...prev.movies, ...nuovi],
+					paginaOmdb: prossima,
+				};
+			});
+			await this.caricaSchede(data.Search);
+		} catch (err) {
+			// ricerca cambiata mentre caricavo: questi titoli non servono piu'
+			if (err.name !== 'AbortError') {
+				throw err;
+			}
+		} finally {
+			this.setState({ caricandoAltri: false });
+		}
+	};
+
 	avanti = async () => {
-		const { pagina, perSchermata, movies, grezzi, risolti } = this.state;
+		const { pagina, perSchermata, movies, grezzi, risolti, totale } =
+			this.state;
 
 		// la schermata che sto per mostrare deve avere i suoi titoli pronti
-		const serviranno = (pagina + 2) * perSchermata;
-		if (serviranno > movies.length && risolti < grezzi.length) {
-			await this.risolviProssimoGruppo();
+		if ((pagina + 2) * perSchermata > movies.length) {
+			if (this.props.sezione) {
+				if (risolti < grezzi.length) {
+					await this.risolviProssimoGruppo();
+				}
+			} else if (movies.length < totale) {
+				await this.caricaProssimaPagina();
+			}
 		}
-		this.setState({ pagina: pagina + 1 });
+
+		// avanzo solo se la schermata successiva ha almeno una copertina
+		this.setState((prev) => ({
+			pagina:
+				(pagina + 1) * prev.perSchermata < prev.movies.length
+					? pagina + 1
+					: pagina,
+		}));
 	};
 
 	indietro = () => this.setState({ pagina: Math.max(0, this.state.pagina - 1) });
 
 	// il conteggio ha senso solo dopo una ricerca: accanto al titolo di una
-	// sezione non risponde a nessuna domanda. e OMDb restituisce una pagina
-	// sola di dieci titoli su migliaia trovati, quindi dire '1407 risultati'
-	// sopra dieci copertine sarebbe una bugia
+	// sezione non risponde a nessuna domanda
 	testoConteggio = () => {
 		const { totale, movies } = this.state;
 
@@ -220,13 +298,18 @@ class MovieGallery extends Component {
 			perSchermata,
 			grezzi,
 			risolti,
+			totale,
 			isLoading,
 			caricandoAltri,
 			error,
 		} = this.state;
 
-		const daRisolvere = grezzi.length - risolti;
-		const puoAvanzare = (pagina + 1) * perSchermata < movies.length + daRisolvere;
+		// quanti titoli posso ancora aggiungere: i grezzi non risolti in una
+		// sezione, le pagine OMDb non ancora chieste in una ricerca
+		const daVenire = this.props.sezione
+			? grezzi.length - risolti
+			: Math.max(0, (totale || 0) - movies.length);
+		const puoAvanzare = (pagina + 1) * perSchermata < movies.length + daVenire;
 		const conteggio = isLoading || error ? null : this.testoConteggio();
 
 		return (

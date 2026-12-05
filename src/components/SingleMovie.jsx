@@ -4,6 +4,7 @@ import MovieModal from './MovieModal.jsx';
 class SingleMovie extends Component {
 	state = {
 		selected: false,
+		locandinaRotta: false,
 	};
 
 	apri = () => this.setState({ selected: true });
@@ -11,8 +12,11 @@ class SingleMovie extends Component {
 
 	render() {
 		const { movie, scheda, origine } = this.props;
-		const { selected } = this.state;
-		const haLocandina = movie.Poster && movie.Poster !== 'N/A';
+		const { selected, locandinaRotta } = this.state;
+		// OMDb a volte restituisce un indirizzo che non esiste piu':
+		// l'immagine rotta mostrerebbe il testo alternativo e sfonderebbe la card
+		const haLocandina =
+			movie.Poster && movie.Poster !== 'N/A' && !locandinaRotta;
 
 		return (
 			<>
@@ -26,6 +30,7 @@ class SingleMovie extends Component {
 							src={movie.Poster}
 							alt={movie.Title}
 							className='poster w-100'
+							onError={() => this.setState({ locandinaRotta: true })}
 						/>
 					) : (
 						<div className='poster w-100 d-flex align-items-center justify-content-center bg-secondary text-center small p-2'>
