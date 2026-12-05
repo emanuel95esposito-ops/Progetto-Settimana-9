@@ -15,7 +15,7 @@ class App extends Component {
 		sezione: null,
 		vista: 'fitta',
 		utente: null,
-		accesso: false,
+		accesso: null,
 	};
 
 	smettiDiOsservare = null;
@@ -38,8 +38,10 @@ class App extends Component {
 	tornaAllaHome = () => this.setState({ query: '', sezione: null });
 	cambiaVista = (vista) => this.setState({ vista });
 
-	apriAccesso = () => this.setState({ accesso: true });
-	chiudiAccesso = () => this.setState({ accesso: false });
+	// 'accedi' o 'registrati': il menu dice da quale dei due partire,
+	// e lo stesso metodo serve al collegamento che passa da uno all'altro
+	apriAccesso = (modo) => this.setState({ accesso: modo });
+	chiudiAccesso = () => this.setState({ accesso: null });
 	esci = () => logout();
 
 	render() {
@@ -92,7 +94,11 @@ class App extends Component {
 					</>
 				)}
 
-				<AuthModal show={accesso} onHide={this.chiudiAccesso} />
+				<AuthModal
+					modo={accesso}
+					onCambiaModo={this.apriAccesso}
+					onHide={this.chiudiAccesso}
+				/>
 
 				<MyFooter />
 			</>

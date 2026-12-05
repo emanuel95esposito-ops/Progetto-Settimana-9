@@ -73,9 +73,14 @@ const MyNav = ({ onSearch, onHome, onKids, utente, onAccedi, onEsci }) => {
 								<NavDropdown.Item onClick={onEsci}>Esci</NavDropdown.Item>
 							</>
 						) : (
-							<NavDropdown.Item onClick={onAccedi}>
-								Accedi o registrati
-							</NavDropdown.Item>
+							<>
+								<NavDropdown.Item onClick={() => onAccedi('accedi')}>
+									Accedi
+								</NavDropdown.Item>
+								<NavDropdown.Item onClick={() => onAccedi('registrati')}>
+									Registrati
+								</NavDropdown.Item>
+							</>
 						)}
 					</NavDropdown>
 				</div>
