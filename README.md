@@ -5,6 +5,8 @@ Progetto settimanale della Settimana 9 del percorso Front-End EPICODE.
 Clone della homepage di Netflix in React, con i film recuperati da
 [OMDb](https://www.omdbapi.com/).
 
+**[Apri il sito](https://emanuel95esposito-ops.github.io/Progetto-Settimana-9/)**
+
 ![La home page: barra di navigazione, hero e sezioni per genere](docs/anteprima.jpg)
 
 ## Funzionalità
