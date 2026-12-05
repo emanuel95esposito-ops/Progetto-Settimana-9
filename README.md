@@ -214,6 +214,7 @@ che valga la pena proteggere.
 | `v1.8.0` | accesso con Firebase, profilo con nome e «La mia lista» su Firestore |
 | `v2.0.0` | React Router: un indirizzo per ogni sezione, ricerca e lista compresa |
 | `v2.1.0` | pagine TV Shows, Movies e Recently Added con i loro contenuti |
+| `v2.2.0` | sito pubblicato su GitHub Pages a ogni push |
 
 ## Crediti
 
