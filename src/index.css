@@ -215,3 +215,14 @@ body {
 .bottone-lista:focus-visible {
 	opacity: 1;
 }
+
+/* l'avviso della lista: resta davanti a tutto, in basso al centro, perche'
+   il clic che lo provoca puo' avvenire in qualunque punto della pagina */
+.avviso-lista {
+	position: fixed;
+	bottom: 1rem;
+	left: 50%;
+	z-index: 1080;
+	max-width: 30rem;
+	transform: translateX(-50%);
+}

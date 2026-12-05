@@ -21,13 +21,29 @@ const perLaLista = (movie) => ({
 });
 
 // Firestore avvisa a ogni cambio, come fa onAuthStateChanged con l'utente:
-// aggiunte e rimozioni si vedono subito, anche da un'altra scheda del browser
-export const osservaLista = (uid, quandoCambia) =>
+// aggiunte e rimozioni si vedono subito, anche da un'altra scheda del browser.
+// Se la lettura fallisce non svuoto la lista: un elenco vuoto sembrerebbe una
+// lista persa. Tengo quello che c'e' e lascio parlare il messaggio d'errore
+export const osservaLista = (uid, quandoCambia, quandoFallisce) =>
 	onSnapshot(
 		documento(uid),
 		(istantanea) => quandoCambia(istantanea.data()?.titoli ?? []),
-		() => quandoCambia([]),
+		(errore) => quandoFallisce?.(errore),
 	);
 
 export const salvaLista = (uid, titoli) =>
 	setDoc(documento(uid), { titoli: titoli.map(perLaLista) });
+
+// Firestore mette il motivo in errore.code, come fa l'autenticazione, ma con
+// nomi senza il prefisso 'auth/'. Qui diventano frasi leggibili
+const MESSAGGI = {
+	'permission-denied':
+		'Il servizio ha rifiutato la richiesta. Prova a uscire e rientrare.',
+	unauthenticated: 'La sessione e\u2019 scaduta: rientra per salvare la lista.',
+	unavailable:
+		'Il servizio non risponde. Controlla la connessione e riprova.',
+	'resource-exhausted': 'Troppe richieste in poco tempo. Riprova fra poco.',
+};
+
+export const messaggioLista = (errore) =>
+	MESSAGGI[errore?.code] || 'Non sono riuscito ad aggiornare la lista.';

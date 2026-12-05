@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import { Alert } from 'react-bootstrap';
 import './App.css';
 import GenresBar from './components/fixedComponents/GenresBar.jsx';
 import MyFooter from './components/fixedComponents/MyFooter.jsx';
@@ -7,7 +8,7 @@ import Hero from './components/Hero.jsx';
 import MovieGallery from './components/MovieGallery.jsx';
 import AuthModal from './auth/AuthModal.jsx';
 import { logout, osservaUtente } from './auth/auth.js';
-import { osservaLista, salvaLista } from './auth/lista.js';
+import { messaggioLista, osservaLista, salvaLista } from './auth/lista.js';
 import { sezioneKids, sezioniHome } from './data/sezioni.js';
 
 class App extends Component {
@@ -19,12 +20,18 @@ class App extends Component {
 		accesso: null,
 		titoli: [],
 		vediLista: false,
+		erroreLista: null,
 	};
 
 	smettiDiOsservare = null;
 	smettiDiOsservareLista = null;
 
-	aggiornaLista = (titoli) => this.setState({ titoli });
+	aggiornaLista = (titoli) => this.setState({ titoli, erroreLista: null });
+
+	erroreDiLista = (errore) =>
+		this.setState({ erroreLista: messaggioLista(errore) });
+
+	chiudiErroreLista = () => this.setState({ erroreLista: null });
 
 	// Firebase dice da solo chi e' collegato, al primo caricamento e a ogni
 	// cambio: non c'e' niente da chiedere e niente da rileggere dal browser.
@@ -37,10 +44,16 @@ class App extends Component {
 			this.smettiDiOsservareLista = osservaLista(
 				utente.id,
 				this.aggiornaLista,
+				this.erroreDiLista,
 			);
 			this.setState({ utente });
 		} else {
-			this.setState({ utente: null, titoli: [], vediLista: false });
+			this.setState({
+				utente: null,
+				titoli: [],
+				vediLista: false,
+				erroreLista: null,
+			});
 		}
 	};
 
@@ -83,17 +96,29 @@ class App extends Component {
 		}
 
 		const presente = titoli.some((t) => t.imdbID === movie.imdbID);
-		salvaLista(
-			utente.id,
-			presente
-				? titoli.filter((t) => t.imdbID !== movie.imdbID)
-				: [...titoli, movie],
-		);
+		const nuovi = presente
+			? titoli.filter((t) => t.imdbID !== movie.imdbID)
+			: [...titoli, movie];
+
+		this.setState({ erroreLista: null });
+
+		// setDoc restituisce una promessa: se la scrittura viene rifiutata
+		// Firestore rimette la lista com'era e qui lo dico a chi guarda,
+		// altrimenti il bottone sembrerebbe semplicemente non funzionare
+		salvaLista(utente.id, nuovi).catch(this.erroreDiLista);
 	};
 
 	render() {
-		const { query, sezione, vista, utente, accesso, titoli, vediLista } =
-			this.state;
+		const {
+			query,
+			sezione,
+			vista,
+			utente,
+			accesso,
+			titoli,
+			vediLista,
+			erroreLista,
+		} = this.state;
 
 		// le passo a ogni galleria: la card deve sapere se il titolo c'e' gia'
 		const idsLista = new Set(titoli.map((t) => t.imdbID));
@@ -159,6 +184,17 @@ class App extends Component {
 							/>
 						))}
 					</>
+				)}
+
+				{erroreLista && (
+					<Alert
+						variant='danger'
+						dismissible
+						onClose={this.chiudiErroreLista}
+						className='avviso-lista'
+					>
+						{erroreLista}
+					</Alert>
 				)}
 
 				<AuthModal

@@ -40,6 +40,10 @@ Clone della homepage di Netflix in React, con i film recuperati da
 - Strisce scorrevoli: diciotto titoli per sezione, caricati a gruppi di sei, con frecce e transizione lenta-veloce-lenta
 - Conteggio dei risultati sotto la barra di ricerca, al posto del messaggio d'errore quando non si trova nulla
 - Icona della scheda del browser con la N di Netflix
+- Accesso con email e password: la registrazione chiede nome, conferma della password e una regola propria — otto caratteri, un numero e un carattere speciale
+- Nome del profilo accanto all'icona nella barra, con l'email dentro al menu
+- «La mia lista»: bottone sulla copertina, elenco salvato sul proprio account e aggiornato in tempo reale
+- Messaggi d'errore in italiano per accesso e lista, al posto dei codici di Firebase
 
 ## Responsive
 
@@ -50,21 +54,59 @@ due volte — menu a scomparsa, menu «Altro», barra completa — e le copertin
 passano da tre a sei per schermata. Con le copertine grandi la scala e' la
 stessa spostata di un gradino: da due a cinque.
 
+## Accesso e lista
+
+Tutto il codice dell'accesso sta in `src/auth/`, separato dal resto
+dell'applicazione. L'autenticazione e' quella di Firebase, con email e
+password; la regola sulla password e' piu' severa di quella del servizio, che
+si ferma a sei caratteri, e sta in un posto solo — `controllaPassword`, dentro
+`src/auth/auth.js` — da dove il form la mostra e la controlla prima di fare
+qualunque chiamata.
+
+«La mia lista» vive su Cloud Firestore: un documento per utente, nella raccolta
+`liste`, con l'id uguale all'uid di chi ha fatto l'accesso.
+
+![Il documento della lista nella console di Firestore: la raccolta liste, il documento dell'utente e l'array titoli](docs/firestore.jpg)
+
+Nel documento c'e' un solo campo, `titoli`, e dentro ci sono le card intere,
+non i soli identificativi: cinque stringhe per titolo. Cosi' la pagina della
+lista si disegna senza chiedere niente a OMDb, e il documento resta piccolo.
+
+Le regole di sicurezza lasciano leggere e scrivere soltanto il documento che
+porta il proprio uid:
+
+```
+match /liste/{uid} {
+  allow read, write: if request.auth != null && request.auth.uid == uid;
+}
+```
+
+La lista arriva con `onSnapshot`, quindi si aggiorna da sola: aggiunte e
+rimozioni compaiono subito, anche in un'altra scheda del browser aperta sullo
+stesso account.
+
 ## Stack
 
 - React 19
 - Vite 8
 - Bootstrap 5.3 + React Bootstrap 2.10
 - React Icons 5.7
+- Firebase 13 — Authentication e Cloud Firestore
 
 ## Configurazione
 
-L'applicazione usa tre API, tutte con credenziali personali. Copia
-`.env.example` in `.env` e compila i tre valori:
+L'applicazione usa quattro servizi, tutti con credenziali personali. Copia
+`.env.example` in `.env` e compila i valori:
 
 - `VITE_OMDB_KEY` — da `omdbapi.com/apikey.aspx`
 - `VITE_API_TOKEN` — token personale, dalla piattaforma EPICODE
 - `VITE_TMDB_KEY` — chiave v3 da `themoviedb.org/settings/api`
+- le sei `VITE_FIREBASE_*` — dalla console Firebase, in *Project settings →
+  Your apps → SDK setup and configuration*
+
+Serve anche un progetto Firebase con **Authentication** attiva nel metodo
+*Email/Password* e un database **Cloud Firestore**, con le regole riportate
+sopra.
 
 Vite legge `.env` solo all'avvio: dopo averlo modificato, riavvia `npm run dev`.
 
@@ -99,12 +141,14 @@ npm run dev
 | `v1.5.0` | hero, scheda sull'hover, sezioni per genere, menu dei generi e icone della barra |
 | `v1.6.0` | strisce scorrevoli a gruppi di sei, conteggio dei risultati, icona Netflix |
 | `v1.7.0` | scorrimento dei risultati oltre la prima pagina, copertine ridimensionate |
+| `v1.8.0` | accesso con Firebase, profilo con nome e «La mia lista» su Firestore |
 
 ## Crediti
 
 - Dati dei film: [OMDb API](https://www.omdbapi.com/)
 - Trailer e metadati aggiuntivi: [TMDB](https://www.themoviedb.org/)
 - Recensioni: API didattica della piattaforma EPICODE
+- Accesso e lista personale: [Firebase](https://firebase.google.com/)
 
 > This product uses the TMDB API but is not endorsed or certified by TMDB.
 
