@@ -1,25 +1,29 @@
 import { Component } from 'react';
 import { Alert } from 'react-bootstrap';
+import { Route, Routes } from 'react-router-dom';
 import './App.css';
 import GenresBar from './components/fixedComponents/GenresBar.jsx';
 import MyFooter from './components/fixedComponents/MyFooter.jsx';
 import MyNav from './components/fixedComponents/MyNav.jsx';
-import Hero from './components/Hero.jsx';
-import MovieGallery from './components/MovieGallery.jsx';
 import AuthModal from './auth/AuthModal.jsx';
 import { logout, osservaUtente } from './auth/auth.js';
 import { messaggioLista, osservaLista, salvaLista } from './auth/lista.js';
-import { sezioneKids, sezioniHome } from './data/sezioni.js';
+import Genere from './pages/Genere.jsx';
+import Home from './pages/Home.jsx';
+import Kids from './pages/Kids.jsx';
+import MiaLista from './pages/MiaLista.jsx';
+import NonTrovata from './pages/NonTrovata.jsx';
+import Ricerca from './pages/Ricerca.jsx';
 
+// App non decide piu' cosa mostrare: quello lo dice l'indirizzo. Qui restano
+// la cornice — barra, generi, modale, footer — e i dati che valgono su tutte
+// le pagine: chi ha fatto l'accesso, la sua lista e la densita' della griglia
 class App extends Component {
 	state = {
-		query: '',
-		sezione: null,
 		vista: 'fitta',
 		utente: null,
 		accesso: null,
 		titoli: [],
-		vediLista: false,
 		erroreLista: null,
 	};
 
@@ -48,12 +52,7 @@ class App extends Component {
 			);
 			this.setState({ utente });
 		} else {
-			this.setState({
-				utente: null,
-				titoli: [],
-				vediLista: false,
-				erroreLista: null,
-			});
+			this.setState({ utente: null, titoli: [], erroreLista: null });
 		}
 	};
 
@@ -66,13 +65,6 @@ class App extends Component {
 		this.smettiDiOsservareLista?.();
 	}
 
-	// ricerca, genere e lista si escludono: a schermo c'e' sempre una cosa sola
-	cerca = (testo) =>
-		this.setState({ query: testo, sezione: null, vediLista: false });
-	scegliSezione = (sezione) =>
-		this.setState({ sezione, query: '', vediLista: false });
-	tornaAllaHome = () =>
-		this.setState({ query: '', sezione: null, vediLista: false });
 	cambiaVista = (vista) => this.setState({ vista });
 
 	// 'accedi' o 'registrati': il menu dice da quale dei due partire,
@@ -80,12 +72,6 @@ class App extends Component {
 	apriAccesso = (modo) => this.setState({ accesso: modo });
 	chiudiAccesso = () => this.setState({ accesso: null });
 	esci = () => logout();
-
-	// senza un utente non esiste una lista: la voce del menu porta all'accesso
-	vaiAllaLista = () =>
-		this.state.utente
-			? this.setState({ vediLista: true, query: '', sezione: null })
-			: this.apriAccesso('accedi');
 
 	// Firestore rimanda indietro la lista aggiornata da solo, quindi non
 	// tocco lo stato qui: scrivo e aspetto l'istantanea
@@ -109,16 +95,7 @@ class App extends Component {
 	};
 
 	render() {
-		const {
-			query,
-			sezione,
-			vista,
-			utente,
-			accesso,
-			titoli,
-			vediLista,
-			erroreLista,
-		} = this.state;
+		const { vista, utente, accesso, titoli, erroreLista } = this.state;
 
 		// le passo a ogni galleria: la card deve sapere se il titolo c'e' gia'
 		const idsLista = new Set(titoli.map((t) => t.imdbID));
@@ -126,65 +103,38 @@ class App extends Component {
 			? { onLista: this.cambiaLista, inLista: idsLista }
 			: {};
 
+		// le due prop che servono a tutte le pagine, raccolte una volta sola
+		const comuni = { vista, perLaLista };
+
 		return (
 			<>
 				<MyNav
-					onSearch={this.cerca}
-					onHome={this.tornaAllaHome}
-					onKids={() => this.scegliSezione(sezioneKids)}
-					onMiaLista={this.vaiAllaLista}
 					utente={utente}
 					onAccedi={this.apriAccesso}
 					onEsci={this.esci}
 				/>
-				<GenresBar
-					sezione={sezione}
-					onGenere={this.scegliSezione}
-					vista={vista}
-					onVista={this.cambiaVista}
-				/>
+				<GenresBar vista={vista} onVista={this.cambiaVista} />
 
-				{query && (
-					<MovieGallery
-						title={`Risultati per "${query}"`}
-						query={query}
-						vista={vista}
-						{...perLaLista}
-					/>
-				)}
-
-				{!query && sezione && (
-					<MovieGallery
-						title={sezione.titolo}
-						sezione={sezione}
-						vista={vista}
-						{...perLaLista}
-					/>
-				)}
-
-				{!query && !sezione && vediLista && (
-					<MovieGallery
-						title='La mia lista'
-						titoli={titoli}
-						vista={vista}
-						{...perLaLista}
-					/>
-				)}
-
-				{!query && !sezione && !vediLista && (
-					<>
-						<Hero />
-						{sezioniHome.map((sezioneHome) => (
-							<MovieGallery
-								key={sezioneHome.titolo}
-								title={sezioneHome.titolo}
-								sezione={sezioneHome}
-								vista={vista}
-								{...perLaLista}
+				{/* una sola rotta vince, la prima che combacia. '*' sta in fondo
+				    e raccoglie tutto quello che non ha trovato posto sopra */}
+				<Routes>
+					<Route path='/' element={<Home {...comuni} />} />
+					<Route path='/cerca' element={<Ricerca {...comuni} />} />
+					<Route path='/genere/:slug' element={<Genere {...comuni} />} />
+					<Route path='/kids' element={<Kids {...comuni} />} />
+					<Route
+						path='/lista'
+						element={
+							<MiaLista
+								{...comuni}
+								titoli={titoli}
+								utente={utente}
+								onAccedi={this.apriAccesso}
 							/>
-						))}
-					</>
-				)}
+						}
+					/>
+					<Route path='*' element={<NonTrovata />} />
+				</Routes>
 
 				{erroreLista && (
 					<Alert

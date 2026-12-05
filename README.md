@@ -44,6 +44,7 @@ Clone della homepage di Netflix in React, con i film recuperati da
 - Nome del profilo accanto all'icona nella barra, con l'email dentro al menu
 - «La mia lista»: bottone sulla copertina, elenco salvato sul proprio account e aggiornato in tempo reale
 - Messaggi d'errore in italiano per accesso e lista, al posto dei codici di Firebase
+- Indirizzi veri con React Router: ogni sezione, la ricerca e la lista hanno il proprio indirizzo, che si ricarica e si condivide, con una pagina dedicata agli indirizzi inesistenti
 
 ## Responsive
 
@@ -53,6 +54,34 @@ Le fasce seguono i breakpoint di Bootstrap. La barra di navigazione cambia forma
 due volte — menu a scomparsa, menu «Altro», barra completa — e le copertine
 passano da tre a sei per schermata. Con le copertine grandi la scala e' la
 stessa spostata di un gradino: da due a cinque.
+
+## Indirizzi
+
+Dalla `v2.0.0` l'applicazione non e' piu' una pagina sola che cambia contenuto:
+ogni vista ha il suo indirizzo, il tasto indietro del browser funziona e un
+link si puo' copiare e mandare a qualcuno.
+
+| Indirizzo | Cosa mostra |
+|---|---|
+| `/` | home: hero e quattro sezioni per genere |
+| `/cerca?q=titolo` | risultati della ricerca |
+| `/genere/:slug` | una sezione per genere, per esempio `/genere/commedia` |
+| `/kids` | il catalogo per bambini |
+| `/lista` | «La mia lista»; senza accesso invita a entrare |
+| qualunque altro | pagina non trovata |
+
+Le pagine stanno in `src/pages/` e sono componenti sottili: leggono
+l'indirizzo e passano i dati ai componenti che c'erano gia'. `App` non decide
+piu' cosa mostrare — resta la cornice, con barra, generi, modale e footer.
+
+La ricerca cambia l'indirizzo a ogni lettera, ma solo la prima aggiunge una
+tappa alla cronologia: le altre la sostituiscono, cosi' il tasto indietro
+riporta alla pagina da cui si era partiti e non ripercorre la parola a ritroso.
+
+> `BrowserRouter` usa la History API, quindi gli indirizzi sono puliti ma il
+> server deve rispondere con `index.html` su ogni percorso. `npm run dev` e
+> `npm run preview` lo fanno gia'; un hosting statico come GitHub Pages
+> richiede una configurazione in piu'.
 
 ## Accesso e lista
 
@@ -92,6 +121,7 @@ stesso account.
 - Bootstrap 5.3 + React Bootstrap 2.10
 - React Icons 5.7
 - Firebase 13 — Authentication e Cloud Firestore
+- React Router 7
 
 ## Configurazione
 
@@ -128,6 +158,7 @@ npm run dev
 - [x] Scheda di dettaglio e trailer nella modale
 - [x] Hero, scheda sull'hover, sezioni per genere e menu dei generi
 - [x] Accesso e lista personale
+- [x] Pagine vere con React Router
 
 ## Versioni
 
@@ -142,6 +173,7 @@ npm run dev
 | `v1.6.0` | strisce scorrevoli a gruppi di sei, conteggio dei risultati, icona Netflix |
 | `v1.7.0` | scorrimento dei risultati oltre la prima pagina, copertine ridimensionate |
 | `v1.8.0` | accesso con Firebase, profilo con nome e «La mia lista» su Firestore |
+| `v2.0.0` | React Router: un indirizzo per ogni sezione, ricerca e lista compresa |
 
 ## Crediti
 
