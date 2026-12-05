@@ -27,7 +27,7 @@ Clone della homepage di Netflix in React, con i film recuperati da
 - Ingrandimento del poster al passaggio del mouse
 - Modale con le recensioni del film — lettura, inserimento ed eliminazione
 - Ricerca per titolo nella navbar: parte mentre si scrive, con 400ms di attesa fra un tasto e la chiamata; sotto i tre caratteri torna alle sezioni; i risultati si scorrono oltre i primi dieci, chiedendo a OMDb una pagina per volta
-- Navbar responsive: fra 768 e 991px le voci in eccesso passano in un menu «Altro», sotto i 768 in quello a scomparsa
+- Navbar responsive: fra 768 e 991px restano in barra solo Home e My List, le altre voci passano in un menu «Altro»; sotto i 768 vanno tutte in quello a scomparsa
 - Scheda di dettaglio nella modale: trama, generi, durata, classificazione d'età, voto IMDb, cast e regia
 - Trailer riprodotto nella modale, preso da TMDB e incorporato da YouTube, con ripiego sulla ricerca YouTube quando manca
 - Hero con il titolo di tendenza della settimana: trailer in una modale e scheda completa

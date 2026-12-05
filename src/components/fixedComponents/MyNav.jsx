@@ -5,13 +5,15 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import logoNetflix from '../../assets/img/netflix-logo.svg';
 import SearchBar from '../SearchBar.jsx';
 
-// 'to' e' l'indirizzo della voce: ora ce l'hanno tutte
+// 'to' e' l'indirizzo della voce: ora ce l'hanno tutte.
+// 'sempreVisibile' dice chi resta nella barra fra 768 e 991px, dove lo
+// spazio non basta per cinque voci: le altre passano nel menu «Altro»
 const voci = [
 	{ testo: 'Home', to: '/', sempreVisibile: true },
-	{ testo: 'TV Shows', to: '/serie', sempreVisibile: true },
-	{ testo: 'Movies', to: '/film', sempreVisibile: true },
+	{ testo: 'TV Shows', to: '/serie' },
+	{ testo: 'Movies', to: '/film' },
 	{ testo: 'Recently Added', to: '/novita' },
-	{ testo: 'My List', to: '/lista' },
+	{ testo: 'My List', to: '/lista', sempreVisibile: true },
 ];
 
 const MyNav = ({ utente, onAccedi, onEsci }) => {
@@ -120,7 +122,7 @@ const MyNav = ({ utente, onAccedi, onEsci }) => {
 				<Navbar.Toggle aria-controls='menu-principale' />
 
 				<Navbar.Collapse id='menu-principale'>
-					<Nav className='me-auto'>
+					<Nav className='me-auto flex-md-shrink-0 text-nowrap'>
 						{voci.map((voce) => (
 							<Nav.Link
 								key={voce.testo}
