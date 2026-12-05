@@ -12,7 +12,7 @@ const voci = [
 	{ testo: 'My List' },
 ];
 
-const MyNav = ({ onSearch, onHome, onKids }) => {
+const MyNav = ({ onSearch, onHome, onKids, utente, onAccedi, onEsci }) => {
 	// href='#' lascerebbe un cancelletto nell'indirizzo a ogni click
 	const vaiAllaHome = (evento) => {
 		evento.preventDefault();
@@ -64,9 +64,19 @@ const MyNav = ({ onSearch, onHome, onKids }) => {
 						className='icona-nav'
 						title={<FaUser className='text-white' aria-label='Profilo' />}
 					>
-						<NavDropdown.ItemText className='small text-secondary'>
-							Non hai ancora un profilo
-						</NavDropdown.ItemText>
+						{utente ? (
+							<>
+								<NavDropdown.ItemText className='small text-secondary'>
+									{utente.nome}
+								</NavDropdown.ItemText>
+								<NavDropdown.Divider />
+								<NavDropdown.Item onClick={onEsci}>Esci</NavDropdown.Item>
+							</>
+						) : (
+							<NavDropdown.Item onClick={onAccedi}>
+								Accedi o registrati
+							</NavDropdown.Item>
+						)}
 					</NavDropdown>
 				</div>
 

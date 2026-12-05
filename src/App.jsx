@@ -5,6 +5,8 @@ import MyFooter from './components/fixedComponents/MyFooter.jsx';
 import MyNav from './components/fixedComponents/MyNav.jsx';
 import Hero from './components/Hero.jsx';
 import MovieGallery from './components/MovieGallery.jsx';
+import AuthModal from './auth/AuthModal.jsx';
+import { logout, osservaUtente } from './auth/auth.js';
 import { sezioneKids, sezioniHome } from './data/sezioni.js';
 
 class App extends Component {
@@ -12,7 +14,23 @@ class App extends Component {
 		query: '',
 		sezione: null,
 		vista: 'fitta',
+		utente: null,
+		accesso: false,
 	};
+
+	smettiDiOsservare = null;
+
+	// Firebase dice da solo chi e' collegato, al primo caricamento e a ogni
+	// cambio: non c'e' niente da chiedere e niente da rileggere dal browser
+	aggiornaUtente = (utente) => this.setState({ utente });
+
+	componentDidMount() {
+		this.smettiDiOsservare = osservaUtente(this.aggiornaUtente);
+	}
+
+	componentWillUnmount() {
+		this.smettiDiOsservare?.();
+	}
 
 	// ricerca e genere si escludono: a schermo c'e' sempre una cosa sola
 	cerca = (testo) => this.setState({ query: testo, sezione: null });
@@ -20,8 +38,12 @@ class App extends Component {
 	tornaAllaHome = () => this.setState({ query: '', sezione: null });
 	cambiaVista = (vista) => this.setState({ vista });
 
+	apriAccesso = () => this.setState({ accesso: true });
+	chiudiAccesso = () => this.setState({ accesso: false });
+	esci = () => logout();
+
 	render() {
-		const { query, sezione, vista } = this.state;
+		const { query, sezione, vista, utente, accesso } = this.state;
 
 		return (
 			<>
@@ -29,6 +51,9 @@ class App extends Component {
 					onSearch={this.cerca}
 					onHome={this.tornaAllaHome}
 					onKids={() => this.scegliSezione(sezioneKids)}
+					utente={utente}
+					onAccedi={this.apriAccesso}
+					onEsci={this.esci}
 				/>
 				<GenresBar
 					sezione={sezione}
@@ -66,6 +91,8 @@ class App extends Component {
 						))}
 					</>
 				)}
+
+				<AuthModal show={accesso} onHide={this.chiudiAccesso} />
 
 				<MyFooter />
 			</>
