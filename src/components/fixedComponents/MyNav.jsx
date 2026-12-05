@@ -12,11 +12,35 @@ const voci = [
 	{ testo: 'My List' },
 ];
 
-const MyNav = ({ onSearch, onHome, onKids, utente, onAccedi, onEsci }) => {
+const MyNav = ({
+	onSearch,
+	onHome,
+	onKids,
+	onMiaLista,
+	utente,
+	onAccedi,
+	onEsci,
+}) => {
 	// href='#' lascerebbe un cancelletto nell'indirizzo a ogni click
 	const vaiAllaHome = (evento) => {
 		evento.preventDefault();
 		onHome();
+	};
+
+	const vaiAllaLista = (evento) => {
+		evento.preventDefault();
+		onMiaLista();
+	};
+
+	// le due voci vive, nella barra e nel menu «Altro» che le raccoglie
+	const azioneDi = (testo) => {
+		if (testo === 'Home') {
+			return vaiAllaHome;
+		}
+		if (testo === 'My List') {
+			return vaiAllaLista;
+		}
+		return undefined;
 	};
 
 	return (
@@ -62,12 +86,24 @@ const MyNav = ({ onSearch, onHome, onKids, utente, onAccedi, onEsci }) => {
 						align='end'
 						menuVariant='dark'
 						className='icona-nav'
-						title={<FaUser className='text-white' aria-label='Profilo' />}
+						title={
+							// con l'accesso fatto il nome sta accanto all'omino, fuori
+							// dal menu: si vede senza aprire niente. Sotto i 576px
+							// sparisce, perche' la barra non ha spazio per tenerlo
+							<span className='d-inline-flex align-items-center gap-2'>
+								<FaUser className='text-white' aria-label='Profilo' />
+								{utente && (
+									<span className='small text-white d-none d-sm-inline'>
+										{utente.nome}
+									</span>
+								)}
+							</span>
+						}
 					>
 						{utente ? (
 							<>
 								<NavDropdown.ItemText className='small text-secondary'>
-									{utente.nome}
+									{utente.email}
 								</NavDropdown.ItemText>
 								<NavDropdown.Divider />
 								<NavDropdown.Item onClick={onEsci}>Esci</NavDropdown.Item>
@@ -94,7 +130,7 @@ const MyNav = ({ onSearch, onHome, onKids, utente, onAccedi, onEsci }) => {
 								href='#'
 								key={voce.testo}
 								active={!!voce.attiva}
-								onClick={voce.testo === 'Home' ? vaiAllaHome : undefined}
+								onClick={azioneDi(voce.testo)}
 								className={
 									voce.sempreVisibile ? '' : 'd-block d-md-none d-lg-block'
 								}
@@ -112,7 +148,11 @@ const MyNav = ({ onSearch, onHome, onKids, utente, onAccedi, onEsci }) => {
 							{voci
 								.filter((voce) => !voce.sempreVisibile)
 								.map((voce) => (
-									<NavDropdown.Item href='#' key={voce.testo}>
+									<NavDropdown.Item
+										href='#'
+										key={voce.testo}
+										onClick={azioneDi(voce.testo)}
+									>
 										{voce.testo}
 									</NavDropdown.Item>
 								))}

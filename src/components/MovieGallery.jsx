@@ -135,6 +135,27 @@ class MovieGallery extends Component {
 		await this.caricaSchede(data.Search);
 	};
 
+	// la lista arriva gia' pronta da Firestore: non c'e' niente da cercare,
+	// servono solo le schede del pannello che compare sopra la copertina.
+	// Le schede gia' caricate restano: togliere un titolo non le butta via
+	mostraLista = async () => {
+		const titoli = this.props.titoli ?? [];
+
+		this.setState((prev) => ({
+			grezzi: [],
+			movies: titoli,
+			totale: titoli.length,
+			// togliendo titoli la striscia si accorcia: se ero sull'ultima
+			// schermata e non esiste piu', torno a quella che esiste
+			pagina: Math.min(
+				prev.pagina,
+				Math.max(0, Math.ceil(titoli.length / prev.perSchermata) - 1),
+			),
+		}));
+
+		await this.caricaSchede(titoli);
+	};
+
 	getMovies = async () => {
 		this.controller?.abort();
 		this.controller = new AbortController();
@@ -143,7 +164,9 @@ class MovieGallery extends Component {
 		this.setState({ isLoading: true, error: null, pagina: 0 });
 
 		try {
-			if (this.props.sezione) {
+			if (this.props.titoli) {
+				await this.mostraLista();
+			} else if (this.props.sezione) {
 				await this.getSezione();
 			} else {
 				await this.getRicerca(signal);
@@ -247,7 +270,7 @@ class MovieGallery extends Component {
 	testoConteggio = () => {
 		const { totale, movies } = this.state;
 
-		if (this.props.sezione) {
+		if (this.props.sezione || this.props.titoli) {
 			return null;
 		}
 		if (totale === 0) {
@@ -279,6 +302,11 @@ class MovieGallery extends Component {
 			prevProps.sezione !== this.props.sezione
 		) {
 			this.getMovies();
+		}
+		// la lista cambia mentre la guardo: aggiorno la striscia e basta,
+		// senza rimettere la rotella di caricamento
+		if (prevProps.titoli !== this.props.titoli) {
+			this.mostraLista();
 		}
 		if (prevProps.vista !== this.props.vista) {
 			this.aggiornaSchermata();
@@ -329,6 +357,13 @@ class MovieGallery extends Component {
 
 				{error && <Alert variant='danger'>Errore: {error}</Alert>}
 
+				{!isLoading && !error && this.props.titoli && movies.length === 0 && (
+					<p className='text-secondary'>
+						La tua lista e&rsquo; vuota: aggiungi un titolo col{' '}
+						<strong>+</strong> che compare sopra la copertina.
+					</p>
+				)}
+
 				{!isLoading && !error && movies.length > 0 && (
 					<div className='pista' style={{ '--per-schermata': perSchermata }}>
 						<div
@@ -341,6 +376,8 @@ class MovieGallery extends Component {
 										movie={movie}
 										scheda={schede[movie.imdbID]}
 										origine={origineDi(indice, perSchermata)}
+										onLista={this.props.onLista}
+										nellaLista={this.props.inLista?.has(movie.imdbID)}
 									/>
 								</div>
 							))}

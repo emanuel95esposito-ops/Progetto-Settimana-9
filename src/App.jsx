@@ -7,6 +7,7 @@ import Hero from './components/Hero.jsx';
 import MovieGallery from './components/MovieGallery.jsx';
 import AuthModal from './auth/AuthModal.jsx';
 import { logout, osservaUtente } from './auth/auth.js';
+import { osservaLista, salvaLista } from './auth/lista.js';
 import { sezioneKids, sezioniHome } from './data/sezioni.js';
 
 class App extends Component {
@@ -16,13 +17,32 @@ class App extends Component {
 		vista: 'fitta',
 		utente: null,
 		accesso: null,
+		titoli: [],
+		vediLista: false,
 	};
 
 	smettiDiOsservare = null;
+	smettiDiOsservareLista = null;
+
+	aggiornaLista = (titoli) => this.setState({ titoli });
 
 	// Firebase dice da solo chi e' collegato, al primo caricamento e a ogni
-	// cambio: non c'e' niente da chiedere e niente da rileggere dal browser
-	aggiornaUtente = (utente) => this.setState({ utente });
+	// cambio: non c'e' niente da chiedere e niente da rileggere dal browser.
+	// Passando tutto da qui, la lista si attacca e si stacca con l'utente
+	aggiornaUtente = (utente) => {
+		this.smettiDiOsservareLista?.();
+		this.smettiDiOsservareLista = null;
+
+		if (utente) {
+			this.smettiDiOsservareLista = osservaLista(
+				utente.id,
+				this.aggiornaLista,
+			);
+			this.setState({ utente });
+		} else {
+			this.setState({ utente: null, titoli: [], vediLista: false });
+		}
+	};
 
 	componentDidMount() {
 		this.smettiDiOsservare = osservaUtente(this.aggiornaUtente);
@@ -30,12 +50,16 @@ class App extends Component {
 
 	componentWillUnmount() {
 		this.smettiDiOsservare?.();
+		this.smettiDiOsservareLista?.();
 	}
 
-	// ricerca e genere si escludono: a schermo c'e' sempre una cosa sola
-	cerca = (testo) => this.setState({ query: testo, sezione: null });
-	scegliSezione = (sezione) => this.setState({ sezione, query: '' });
-	tornaAllaHome = () => this.setState({ query: '', sezione: null });
+	// ricerca, genere e lista si escludono: a schermo c'e' sempre una cosa sola
+	cerca = (testo) =>
+		this.setState({ query: testo, sezione: null, vediLista: false });
+	scegliSezione = (sezione) =>
+		this.setState({ sezione, query: '', vediLista: false });
+	tornaAllaHome = () =>
+		this.setState({ query: '', sezione: null, vediLista: false });
 	cambiaVista = (vista) => this.setState({ vista });
 
 	// 'accedi' o 'registrati': il menu dice da quale dei due partire,
@@ -44,8 +68,38 @@ class App extends Component {
 	chiudiAccesso = () => this.setState({ accesso: null });
 	esci = () => logout();
 
+	// senza un utente non esiste una lista: la voce del menu porta all'accesso
+	vaiAllaLista = () =>
+		this.state.utente
+			? this.setState({ vediLista: true, query: '', sezione: null })
+			: this.apriAccesso('accedi');
+
+	// Firestore rimanda indietro la lista aggiornata da solo, quindi non
+	// tocco lo stato qui: scrivo e aspetto l'istantanea
+	cambiaLista = (movie) => {
+		const { utente, titoli } = this.state;
+		if (!utente) {
+			return;
+		}
+
+		const presente = titoli.some((t) => t.imdbID === movie.imdbID);
+		salvaLista(
+			utente.id,
+			presente
+				? titoli.filter((t) => t.imdbID !== movie.imdbID)
+				: [...titoli, movie],
+		);
+	};
+
 	render() {
-		const { query, sezione, vista, utente, accesso } = this.state;
+		const { query, sezione, vista, utente, accesso, titoli, vediLista } =
+			this.state;
+
+		// le passo a ogni galleria: la card deve sapere se il titolo c'e' gia'
+		const idsLista = new Set(titoli.map((t) => t.imdbID));
+		const perLaLista = utente
+			? { onLista: this.cambiaLista, inLista: idsLista }
+			: {};
 
 		return (
 			<>
@@ -53,6 +107,7 @@ class App extends Component {
 					onSearch={this.cerca}
 					onHome={this.tornaAllaHome}
 					onKids={() => this.scegliSezione(sezioneKids)}
+					onMiaLista={this.vaiAllaLista}
 					utente={utente}
 					onAccedi={this.apriAccesso}
 					onEsci={this.esci}
@@ -69,6 +124,7 @@ class App extends Component {
 						title={`Risultati per "${query}"`}
 						query={query}
 						vista={vista}
+						{...perLaLista}
 					/>
 				)}
 
@@ -77,10 +133,20 @@ class App extends Component {
 						title={sezione.titolo}
 						sezione={sezione}
 						vista={vista}
+						{...perLaLista}
 					/>
 				)}
 
-				{!query && !sezione && (
+				{!query && !sezione && vediLista && (
+					<MovieGallery
+						title='La mia lista'
+						titoli={titoli}
+						vista={vista}
+						{...perLaLista}
+					/>
+				)}
+
+				{!query && !sezione && !vediLista && (
 					<>
 						<Hero />
 						{sezioniHome.map((sezioneHome) => (
@@ -89,6 +155,7 @@ class App extends Component {
 								title={sezioneHome.titolo}
 								sezione={sezioneHome}
 								vista={vista}
+								{...perLaLista}
 							/>
 						))}
 					</>

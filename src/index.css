@@ -189,3 +189,29 @@ body {
 		opacity: 1;
 	}
 }
+
+/* il bottone della lista sta sopra la locandina, in alto a destra.
+   si vede solo quando il mouse e' sulla card, come su Netflix */
+.bottone-lista {
+	position: absolute;
+	top: 0.4rem;
+	right: 0.4rem;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.75rem;
+	height: 1.75rem;
+	padding: 0;
+	border: 1px solid rgba(255, 255, 255, 0.6);
+	border-radius: 50%;
+	background-color: rgba(20, 20, 20, 0.75);
+	font-size: 0.7rem;
+	opacity: 0;
+	transition: opacity 0.2s;
+}
+
+.card-film:hover .bottone-lista,
+.bottone-lista:focus-visible {
+	opacity: 1;
+}

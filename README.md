@@ -85,8 +85,7 @@ npm run dev
 - [x] Rifiniture — responsive di gallerie e navbar, anteprima nel README
 - [x] Scheda di dettaglio e trailer nella modale
 - [x] Hero, scheda sull'hover, sezioni per genere e menu dei generi
-- [ ] Pagine vere con React Router
-- [ ] Accesso e lista personale
+- [x] Accesso e lista personale
 
 ## Versioni
 
