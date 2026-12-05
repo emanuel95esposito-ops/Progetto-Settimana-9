@@ -90,6 +90,7 @@ npm run dev
 | `v1.4.0` | scheda di dettaglio e trailer nella modale, dati da TMDB |
 | `v1.5.0` | hero, scheda sull'hover, sezioni per genere, menu dei generi e icone della barra |
 | `v1.6.0` | strisce scorrevoli a gruppi di sei, conteggio dei risultati, icona Netflix |
+| `v1.7.0` | scorrimento dei risultati oltre la prima pagina, copertine ridimensionate |
 
 ## Crediti
 
