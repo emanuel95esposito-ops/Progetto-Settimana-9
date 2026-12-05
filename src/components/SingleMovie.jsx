@@ -10,13 +10,17 @@ class SingleMovie extends Component {
 	chiudi = () => this.setState({ selected: false });
 
 	render() {
-		const { movie, scheda } = this.props;
+		const { movie, scheda, origine } = this.props;
 		const { selected } = this.state;
 		const haLocandina = movie.Poster && movie.Poster !== 'N/A';
 
 		return (
 			<>
-				<div className='card-film' onClick={this.apri}>
+				<div
+					className='card-film'
+					style={{ transformOrigin: origine }}
+					onClick={this.apri}
+				>
 					{haLocandina ? (
 						<img
 							src={movie.Poster}

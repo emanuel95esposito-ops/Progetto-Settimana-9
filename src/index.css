@@ -110,47 +110,82 @@ body {
 	}
 }
 
-/* la prima e l'ultima card di ogni riga crescono verso l'interno:
-   con l'origine al centro uscirebbero dallo schermo e si taglierebbero.
-   l'origine sta sullo stato normale e non su :hover, altrimenti al
-   ritorno del mouse salterebbe al centro mentre lo scale sta ancora
-   animando, e la card farebbe uno scatto.
-   le colonne per riga cambiano col breakpoint e con la vista scelta,
-   quindi cambia anche quali card stanno sul bordo */
-.riga-film > :nth-child(odd) .card-film {
-	transform-origin: left center;
+/* la striscia di copertine scorre dentro la pista.
+   overflow-x: clip invece di hidden perche' hidden costringerebbe anche
+   l'asse verticale, e il pannello che scende sotto la card sparirebbe */
+.pista {
+	position: relative;
+	margin: 0 -0.25rem;
+	overflow-x: clip;
+	overflow-y: visible;
 }
 
-.riga-film > :nth-child(even) .card-film {
-	transform-origin: right center;
-}
-
-@media (min-width: 768px) {
-	.riga-film > :nth-child(n) .card-film {
-		transform-origin: center;
-	}
-
-	.riga-film > :nth-child(3n + 1) .card-film {
-		transform-origin: left center;
-	}
-
-	.riga-film > :nth-child(3n) .card-film {
-		transform-origin: right center;
+/* il transform della striscia apre un contesto di impilamento, quindi lo
+   z-index della card ingrandita resta chiuso li' dentro e la sezione che
+   viene dopo nel DOM le finisce sopra. alzo tutta la pista finche' una
+   copertina e' ingrandita: :has() guarda se un discendente e' in hover */
+@media (hover: hover) {
+	.pista:has(.card-film:hover) {
+		z-index: 4;
 	}
 }
 
-/* sopra i 992 la vista fitta passa a sei colonne; quella larga resta
-   a tre, quindi le regole qui sopra le bastano gia' */
-@media (min-width: 992px) {
-	.riga-fitta > :nth-child(n) .card-film {
-		transform-origin: center;
+.striscia {
+	display: flex;
+	transition: transform 0.6s ease-in-out;
+}
+
+/* quante copertine stanno in una schermata lo decide il JavaScript, che
+   guarda insieme la larghezza e la vista scelta, e lo scrive qui dentro:
+   cosi' CSS e JS non possono dire due cose diverse */
+.posto {
+	flex: 0 0 calc(100% / var(--per-schermata, 2));
+	padding: 0 0.25rem;
+}
+
+/* le frecce restano visibili dove non c'e' un puntatore, perche' li'
+   non esiste un passaggio del mouse che possa rivelarle */
+.freccia {
+	position: absolute;
+	top: 50%;
+	z-index: 3;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background-color: rgba(20, 20, 20, 0.7);
+	color: #fff;
+	/* translateY riporta al centro il pulsante, che top: 50% posiziona
+	   dal suo bordo superiore */
+	transform: translateY(-50%);
+	transition: opacity 0.2s;
+}
+
+.freccia:hover,
+.freccia:focus {
+	background-color: rgba(20, 20, 20, 0.9);
+	color: #fff;
+}
+
+.freccia-sx {
+	left: 0.25rem;
+}
+
+.freccia-dx {
+	right: 0.25rem;
+}
+
+@media (hover: hover) {
+	.freccia {
+		opacity: 0;
 	}
 
-	.riga-fitta > :nth-child(6n + 1) .card-film {
-		transform-origin: left center;
-	}
-
-	.riga-fitta > :nth-child(6n) .card-film {
-		transform-origin: right center;
+	.pista:hover .freccia,
+	.freccia:focus-visible {
+		opacity: 1;
 	}
 }

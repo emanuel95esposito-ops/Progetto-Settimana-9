@@ -36,7 +36,10 @@ Clone della homepage di Netflix in React, con i film recuperati da
 - Menu «Genres» funzionante: undici generi di serie, con ritorno a tutte le sezioni
 - «KIDS» apre il catalogo per bambini; campanello e profilo aprono il proprio menu
 - Icone social del footer collegate ai profili ufficiali
-- Due densita' della griglia: sei copertine per riga o tre piu' grandi
+- Due densita' della griglia, che si adattano alla larghezza: da sei a tre copertine per schermata, o da tre a due nella vista grande
+- Strisce scorrevoli: diciotto titoli per sezione, caricati a gruppi di sei, con frecce e transizione lenta-veloce-lenta
+- Conteggio dei risultati sotto la barra di ricerca, al posto del messaggio d'errore quando non si trova nulla
+- Icona della scheda del browser con la N di Netflix
 
 ## Stack
 

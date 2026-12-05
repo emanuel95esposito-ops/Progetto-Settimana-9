@@ -84,20 +84,32 @@ export const getScheda = async (movieId) => {
 	return scheda;
 };
 
-// una sezione per genere vero: OMDb non sa cercare per genere, TMDB si'.
-// /discover da' la lista, poi una chiamata per titolo porta l'id IMDb
-// insieme a durata e generi, cioe' anche la scheda dell'hover
-export const getPerGenere = async (tipo, genere, quanti = 6) => {
-	const lista = await fetch(
+// la lista di /discover: una sola chiamata, titoli grezzi senza id IMDb.
+// diciotto bastano per tre schermate da sei
+export const getListaGenere = async (tipo, genere) => {
+	const response = await fetch(
 		tmdbUrl(`/discover/${tipo}`, {
 			language: 'it-IT',
 			with_genres: genere,
 			sort_by: 'popularity.desc',
 		}),
-	).then((r) => r.json());
+	);
+	if (!response.ok) {
+		throw new Error(`HTTP ${response.status}`);
+	}
 
+	const data = await response.json();
+	return (data.results || [])
+		.filter((titolo) => titolo.poster_path)
+		.slice(0, 18);
+};
+
+// risolve un gruppo di titoli grezzi: una chiamata ciascuno, che porta
+// id IMDb, durata, generi e trailer tutti insieme. OMDb non sa cercare
+// per genere, TMDB si', ma non restituisce l'id IMDb nelle liste
+export const risolviTitoli = async (tipo, grezzi) => {
 	const dettagli = await Promise.all(
-		(lista.results || []).slice(0, quanti).map((titolo) =>
+		grezzi.map((titolo) =>
 			fetch(
 				tmdbUrl(`/${tipo}/${titolo.id}`, {
 					language: 'it-IT',
@@ -134,7 +146,6 @@ export const getPerGenere = async (tipo, genere, quanti = 6) => {
 
 	return { movies, schede };
 };
-
 
 // titolo in evidenza per l'hero: cambia da solo ogni settimana.
 // la seconda chiamata serve all'id IMDb (modale e commenti ragionano su quello)
