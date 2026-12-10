@@ -31,8 +31,8 @@ Clone della homepage di Netflix in React, con i film recuperati da
 - Ricerca per titolo nella navbar: parte mentre si scrive, con 400ms di attesa fra un tasto e la chiamata; sotto i tre caratteri torna alle sezioni; i risultati si scorrono oltre i primi dieci, chiedendo a OMDb una pagina per volta
 - Navbar responsive: fra 768 e 991px restano in barra solo Home e My List, le altre voci passano in un menu «Altro»; sotto i 768 vanno tutte in quello a scomparsa
 - Scheda di dettaglio nella modale: trama, generi, durata, classificazione d'età, voto IMDb, cast e regia
-- Trailer riprodotto nella modale, preso da TMDB e incorporato da YouTube, con ripiego sulla ricerca YouTube quando manca
-- Hero con il titolo di tendenza della settimana: trailer in una modale e scheda completa
+- Trailer a tutto schermo su una pagina sua, preso da TMDB e incorporato da YouTube, con ripiego sulla ricerca YouTube quando manca
+- Hero con il titolo di tendenza della settimana: trailer a tutto schermo e scheda completa
 - Scheda al passaggio del mouse sulle card: durata, tipo e generi, precaricata con la galleria
 - Sezioni per genere vero da TMDB, in italiano, al posto delle tre ricerche fisse
 - Menu «Genres» funzionante: undici generi di serie, con ritorno a tutte le sezioni
@@ -133,7 +133,7 @@ stesso account.
 - Bootstrap 5.3 + React Bootstrap 2.10
 - React Icons 5.7
 - Firebase 13 — Authentication e Cloud Firestore
-- React Router 7
+- React Router 8
 
 ## Configurazione
 
@@ -194,7 +194,7 @@ che valga la pena proteggere.
 - [x] Modale con le recensioni — lettura, inserimento, eliminazione
 - [x] Ricerca per titolo
 - [x] Rifiniture — responsive di gallerie e navbar, anteprima nel README
-- [x] Scheda di dettaglio e trailer nella modale
+- [x] Scheda di dettaglio nella modale, trailer su una pagina dedicata
 - [x] Hero, scheda sull'hover, sezioni per genere e menu dei generi
 - [x] Accesso e lista personale
 - [x] Pagine vere con React Router
@@ -215,6 +215,7 @@ che valga la pena proteggere.
 | `v2.0.0` | React Router: un indirizzo per ogni sezione, ricerca e lista compresa |
 | `v2.1.0` | pagine TV Shows, Movies e Recently Added con i loro contenuti |
 | `v2.2.0` | sito pubblicato su GitHub Pages a ogni push |
+| `v2.3.0` | trailer a tutto schermo, voce di menu attiva evidenziata, componenti tutti a funzione con gli hook |
 
 ## Crediti
 
