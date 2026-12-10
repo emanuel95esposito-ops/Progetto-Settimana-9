@@ -1,13 +1,8 @@
 import { useEffect, useState } from 'react';
-import {
-	Alert,
-	Badge,
-	Button,
-	Form,
-	ListGroup,
-	Spinner,
-} from 'react-bootstrap';
+import { Alert, Badge, Button, Form, ListGroup } from 'react-bootstrap';
 import { COMMENTS_URL, TOKEN, authHeaders } from '../data/config.js';
+import Caricamento from './common/Caricamento.jsx';
+import Errore from './common/Errore.jsx';
 
 const initialComment = { comment: '', rate: '1' };
 
@@ -121,9 +116,9 @@ const CommentArea = ({ movieId }) => {
 	// qui e' un ritorno anticipato, deciso al momento di disegnare
 	if (!TOKEN) {
 		return (
-			<Alert variant='danger' className='mt-4'>
+			<Errore className='mt-4'>
 				Manca VITE_API_TOKEN nel file .env: aggiungilo e riavvia npm run dev.
-			</Alert>
+			</Errore>
 		);
 	}
 
@@ -162,21 +157,15 @@ const CommentArea = ({ movieId }) => {
 				</Button>
 
 				{saveError && (
-					<Alert variant='danger' className='mt-2'>
-						Invio non riuscito: {saveError}
-					</Alert>
+					<Errore className='mt-2'>Invio non riuscito: {saveError}</Errore>
 				)}
 			</Form>
 			<h3 className='h6 mt-3'>Recensioni</h3>
 
-			{isLoading && (
-				<Spinner animation='border' role='status'>
-					<span className='visually-hidden'>Caricamento...</span>
-				</Spinner>
-			)}
+			{isLoading && <Caricamento />}
 
 			{fetchError && (
-				<Alert variant='danger'>Errore nel caricamento: {fetchError}</Alert>
+				<Errore>Errore nel caricamento: {fetchError}</Errore>
 			)}
 
 			{!isLoading && !fetchError && (

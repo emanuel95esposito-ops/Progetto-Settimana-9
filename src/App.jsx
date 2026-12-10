@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert } from 'react-bootstrap';
 import { Route, Routes } from 'react-router';
 import './App.css';
+import Errore from './components/common/Errore.jsx';
 import Layout from './components/fixedComponents/Layout.jsx';
 import AuthModal from './auth/AuthModal.jsx';
 import { logout, osservaUtente } from './auth/auth.js';
@@ -154,14 +154,12 @@ const App = () => {
 			</Routes>
 
 			{erroreLista && (
-				<Alert
-					variant='danger'
-					dismissible
+				<Errore
 					onClose={() => setErroreLista(null)}
 					className='avviso-lista'
 				>
 					{erroreLista}
-				</Alert>
+				</Errore>
 			)}
 
 			<AuthModal

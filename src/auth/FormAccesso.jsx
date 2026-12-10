@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Button, Form, Spinner } from 'react-bootstrap';
+import { Button, Form, Spinner } from 'react-bootstrap';
 import {
 	controllaPassword,
 	login,
@@ -7,6 +7,7 @@ import {
 	registra,
 	REGOLE_PASSWORD,
 } from './auth.js';
+import Errore from '../components/common/Errore.jsx';
 
 const CAMPI_VUOTI = { nome: '', email: '', password: '', conferma: '' };
 
@@ -80,11 +81,7 @@ const FormAccesso = ({ modo, onFatto }) => {
 
 	return (
 		<Form onSubmit={invia} noValidate>
-			{errore && (
-				<Alert variant='danger' className='py-2 small'>
-					{errore}
-				</Alert>
-			)}
+			{errore && <Errore className='py-2 small'>{errore}</Errore>}
 
 			{registrazione && (
 				<Form.Group className='mb-3' controlId='nome-accesso'>

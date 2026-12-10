@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Button, Spinner } from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
 import { FaArrowLeft } from 'react-icons/fa';
 import { useNavigate, useParams } from 'react-router';
 import { getScheda } from '../data/dettagli.js';
+import Caricamento from '../components/common/Caricamento.jsx';
 
 // il player sta su un indirizzo suo, /guarda/<id IMDb>, come su Netflix.
 // Quindi deve funzionare anche aperto a freddo in una scheda nuova: l'unica
@@ -60,13 +61,7 @@ const Guarda = () => {
 	);
 
 	if (isLoading) {
-		return (
-			<div className='player d-flex align-items-center justify-content-center'>
-				<Spinner animation='border' variant='light' role='status'>
-					<span className='visually-hidden'>Caricamento del video...</span>
-				</Spinner>
-			</div>
-		);
+		return <Caricamento testo='Caricamento del video...' />;
 	}
 
 	if (errore || !scheda.trailerKey) {

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Button, Ratio, Spinner } from 'react-bootstrap';
+import { Button, Ratio } from 'react-bootstrap';
 import { FaExternalLinkAlt, FaYoutube } from 'react-icons/fa';
 import { getScheda } from '../data/dettagli.js';
+import Caricamento from './common/Caricamento.jsx';
 
 const MovieTrailer = ({ movieId, title, year }) => {
 	const [trailerKey, setTrailerKey] = useState(null);
@@ -38,11 +39,7 @@ const MovieTrailer = ({ movieId, title, year }) => {
 	}, [movieId]);
 
 	if (isLoading) {
-		return (
-			<Spinner animation='border' variant='light' size='sm' role='status'>
-				<span className='visually-hidden'>Caricamento del trailer...</span>
-			</Spinner>
-		);
+		return <Caricamento testo='Caricamento del trailer...' piccolo />;
 	}
 
 	if (!trailerKey) {

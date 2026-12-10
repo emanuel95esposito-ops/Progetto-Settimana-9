@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Button, Container, Spinner } from 'react-bootstrap';
+import { Button, Container } from 'react-bootstrap';
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import { omdbUrl } from '../data/config.js';
 import { getListaGenere, getScheda, risolviTitoli } from '../data/dettagli.js';
+import Caricamento from './common/Caricamento.jsx';
+import Errore from './common/Errore.jsx';
 import SingleMovie from './SingleMovie.jsx';
 
 // quanti titoli chiedo a TMDB per volta: una schermata piena di copertine
@@ -330,18 +332,14 @@ const MovieGallery = ({
 				{conteggio && <span className='text-secondary small'>{conteggio}</span>}
 			</div>
 
-			{isLoading && (
-				<Spinner animation='border' variant='light' role='status'>
-					<span className='visually-hidden'>Caricamento...</span>
-				</Spinner>
-			)}
+			{isLoading && <Caricamento />}
 
-			{error && <Alert variant='danger'>Errore: {error}</Alert>}
+			{error && <Errore>Errore: {error}</Errore>}
 
 			{!isLoading && !error && titoli && movies.length === 0 && (
 				<p className='text-secondary'>
-					La tua lista e&rsquo; vuota: aggiungi un titolo col{' '}
-					<strong>+</strong> che compare sopra la copertina.
+					La tua lista e&rsquo; vuota: aggiungi un titolo col <strong>+</strong>{' '}
+					che compare sopra la copertina.
 				</p>
 			)}
 

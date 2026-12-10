@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Alert, Badge, Col, Row, Spinner } from 'react-bootstrap';
+import { Badge, Col, Row } from 'react-bootstrap';
 import { getDettaglio, valido } from '../data/dettagli.js';
+import Caricamento from './common/Caricamento.jsx';
+import Errore from './common/Errore.jsx';
 
 const MovieDetails = ({ movieId }) => {
 	const [dettaglio, setDettaglio] = useState(null);
@@ -34,15 +36,11 @@ const MovieDetails = ({ movieId }) => {
 	}, [movieId]);
 
 	if (isLoading) {
-		return (
-			<Spinner animation='border' variant='light' role='status'>
-				<span className='visually-hidden'>Caricamento...</span>
-			</Spinner>
-		);
+		return <Caricamento />;
 	}
 
 	if (error) {
-		return <Alert variant='danger'>Errore: {error}</Alert>;
+		return <Errore>Errore: {error}</Errore>;
 	}
 
 	const generi = valido(dettaglio.Genre) ? dettaglio.Genre.split(', ') : [];
