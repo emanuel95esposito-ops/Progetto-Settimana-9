@@ -2,9 +2,7 @@ import { Component } from 'react';
 import { Alert } from 'react-bootstrap';
 import { Route, Routes } from 'react-router';
 import './App.css';
-import GenresBar from './components/fixedComponents/GenresBar.jsx';
-import MyFooter from './components/fixedComponents/MyFooter.jsx';
-import MyNav from './components/fixedComponents/MyNav.jsx';
+import Layout from './components/fixedComponents/Layout.jsx';
 import AuthModal from './auth/AuthModal.jsx';
 import { logout, osservaUtente } from './auth/auth.js';
 import { messaggioLista, osservaLista, salvaLista } from './auth/lista.js';
@@ -19,6 +17,7 @@ import Novita from './pages/Novita.jsx';
 import Ricerca from './pages/Ricerca.jsx';
 import Serie from './pages/Serie.jsx';
 import VecchioGenere from './pages/VecchioGenere.jsx';
+import Guarda from './pages/Guarda.jsx';
 
 // App non decide piu' cosa mostrare: quello lo dice l'indirizzo. Qui restano
 // la cornice — barra, generi, modale, footer — e i dati che valgono su tutte
@@ -113,48 +112,58 @@ class App extends Component {
 
 		return (
 			<>
-				<MyNav
-					utente={utente}
-					onAccedi={this.apriAccesso}
-					onEsci={this.esci}
-				/>
-				<GenresBar vista={vista} onVista={this.cambiaVista} />
-
-				{/* una sola rotta vince, la prima che combacia. '*' sta in fondo
-				    e raccoglie tutto quello che non ha trovato posto sopra */}
+				{/* le rotte le ordina il router per specificita', non per ordine
+				    di scrittura: '*' vince solo se non combacia nient'altro.
+				    La rotta genitore non ha un path, serve soltanto a dare la
+				    cornice ai figli; il player sta fuori da lei */}
 				<Routes>
-					<Route path='/' element={<Home {...comuni} />} />
-
-					<Route path='/serie' element={<Serie {...comuni} />} />
 					<Route
-						path='/serie/:slug'
-						element={<Genere elenco={generiTv} {...comuni} />}
-					/>
-
-					<Route path='/film' element={<Film {...comuni} />} />
-					<Route
-						path='/film/:slug'
-						element={<Genere elenco={generiFilm} {...comuni} />}
-					/>
-
-					<Route path='/novita' element={<Novita {...comuni} />} />
-					<Route path='/cerca' element={<Ricerca {...comuni} />} />
-					<Route path='/kids' element={<Kids {...comuni} />} />
-
-					{/* indirizzo della v2.0.0, tenuto vivo: porta a /serie/:slug */}
-					<Route path='/genere/:slug' element={<VecchioGenere />} />
-					<Route
-						path='/lista'
 						element={
-							<MiaLista
-								{...comuni}
-								titoli={titoli}
+							<Layout
 								utente={utente}
 								onAccedi={this.apriAccesso}
+								onEsci={this.esci}
+								vista={vista}
+								onVista={this.cambiaVista}
 							/>
 						}
-					/>
-					<Route path='*' element={<NonTrovata />} />
+					>
+						<Route path='/' element={<Home {...comuni} />} />
+
+						<Route path='/serie' element={<Serie {...comuni} />} />
+						<Route
+							path='/serie/:slug'
+							element={<Genere elenco={generiTv} {...comuni} />}
+						/>
+
+						<Route path='/film' element={<Film {...comuni} />} />
+						<Route
+							path='/film/:slug'
+							element={<Genere elenco={generiFilm} {...comuni} />}
+						/>
+
+						<Route path='/novita' element={<Novita {...comuni} />} />
+						<Route path='/cerca' element={<Ricerca {...comuni} />} />
+						<Route path='/kids' element={<Kids {...comuni} />} />
+
+						{/* indirizzo della v2.0.0, tenuto vivo: porta a /serie/:slug */}
+						<Route path='/genere/:slug' element={<VecchioGenere />} />
+						<Route
+							path='/lista'
+							element={
+								<MiaLista
+									{...comuni}
+									titoli={titoli}
+									utente={utente}
+									onAccedi={this.apriAccesso}
+								/>
+							}
+						/>
+						<Route path='*' element={<NonTrovata />} />
+					</Route>
+
+					{/* fuori dal Layout: il player riempie lo schermo da solo */}
+					<Route path='/guarda/:id' element={<Guarda />} />
 				</Routes>
 
 				{erroreLista && (
@@ -173,8 +182,6 @@ class App extends Component {
 					onCambiaModo={this.apriAccesso}
 					onHide={this.chiudiAccesso}
 				/>
-
-				<MyFooter />
 			</>
 		);
 	}

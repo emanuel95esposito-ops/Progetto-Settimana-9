@@ -45,6 +45,7 @@ const creaScheda = (data, tipo) => ({
 			? `${data.number_of_seasons} stagion${data.number_of_seasons === 1 ? 'e' : 'i'}`
 			: `${data.runtime} min`,
 	generi: (data.genres || []).map((genere) => genere.name).join(', '),
+	titolo: data.title || data.name,
 	backdrop: data.backdrop_path,
 	trailerKey: scegliTrailer(data.videos?.results || [])?.key || null,
 });
