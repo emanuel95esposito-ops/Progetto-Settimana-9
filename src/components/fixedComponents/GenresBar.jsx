@@ -24,11 +24,12 @@ const titoloDellaPagina = (pathname) => {
 	if (pathname.startsWith('/cerca')) {
 		return 'Ricerca';
 	}
-	return 'Home';
+	return pathname === '/' ? 'Home' : '';
 };
 
 const GenresBar = ({ vista, onVista }) => {
 	const { pathname } = useLocation();
+	const titolo = titoloDellaPagina(pathname);
 
 	// i generi dei film e quelli delle serie sono elenchi diversi: il menu
 	// mostra quelli della pagina in cui ci si trova, e sparisce dove un
@@ -46,7 +47,7 @@ const GenresBar = ({ vista, onVista }) => {
 
 	return (
 		<Container fluid className='d-flex align-items-center gap-3 py-3'>
-			<h1 className='h4 mb-0'>{titoloDellaPagina(pathname)}</h1>
+			{titolo && <h1 className='h4 mb-0'>{titolo}</h1>}
 
 			{mostraGeneri && (
 				<Dropdown>
