@@ -90,7 +90,6 @@ const Guarda = () => {
 				allow='autoplay; encrypted-media; fullscreen; picture-in-picture'
 				allowFullScreen
 			></iframe>
-			<div className='player-indietro'>{indietro}</div>
 		</div>
 	);
 };
