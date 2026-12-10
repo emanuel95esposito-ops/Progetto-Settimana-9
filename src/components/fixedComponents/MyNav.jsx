@@ -1,7 +1,7 @@
 import { Button, Container, Nav, Navbar, NavDropdown } from 'react-bootstrap';
 import { FaBell, FaUser } from 'react-icons/fa';
 import { SiNetflix } from 'react-icons/si';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import logoNetflix from '../../assets/img/netflix-logo.svg';
 import SearchBar from '../SearchBar.jsx';
 
@@ -30,14 +30,15 @@ const MyNav = ({ utente, onAccedi, onEsci }) => {
 			replace: pathname === '/cerca',
 		});
 
-	// Link al posto di <a href>: cambia l'indirizzo senza ricaricare la pagina.
-	// 'TV Shows' resta acceso anche dentro /serie/commedia, altrimenti
-	// scegliendo un genere la barra non direbbe piu' dove ci si trova.
-	// La home e' l'eccezione: con startsWith sarebbe accesa dappertutto
+	// NavLink al posto di Link: aggiunge da solo la classe 'active' quando
+	// l'indirizzo combacia. Per sua natura resta acceso anche sui percorsi
+	// figli, quindi 'TV Shows' si illumina anche dentro /serie/commedia.
+	// 'end' chiede la corrispondenza esatta e serve solo alla home, che
+	// altrimenti sarebbe accesa su ogni pagina
 	const propsDellaVoce = (voce) => ({
-		as: Link,
+		as: NavLink,
 		to: voce.to,
-		active: voce.to === '/' ? pathname === '/' : pathname.startsWith(voce.to),
+		end: voce.to === '/',
 	});
 
 	return (
