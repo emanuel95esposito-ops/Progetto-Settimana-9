@@ -19,7 +19,7 @@ const titoloDellaPagina = (pathname) => {
 		return 'Kids';
 	}
 	if (pathname.startsWith('/lista')) {
-		return 'La mia lista';
+		return 'My List';
 	}
 	if (pathname.startsWith('/cerca')) {
 		return 'Ricerca';
