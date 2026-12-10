@@ -1,4 +1,4 @@
-import { Component } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Button, Container, Spinner } from 'react-bootstrap';
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import { omdbUrl } from '../data/config.js';
@@ -11,9 +11,7 @@ const PER_GRUPPO = 6;
 // quante copertine stanno in una schermata: dipende dalla larghezza
 // e dalla vista scelta. e' l'unica fonte del numero, il CSS lo riceve
 // come variabile invece di ricalcolarlo con i propri breakpoint
-const quantePerSchermata = (larga) => {
-	const larghezza = window.innerWidth;
-
+const quantePerSchermata = (larga, larghezza) => {
 	// la vista larga ha bisogno di uno scalino in piu': con tre colonne
 	// fisse oltre i 992px la copertina cresce finche' non esce dallo schermo
 	if (larga) {
@@ -51,60 +49,45 @@ const origineDi = (indice, perSchermata) => {
 	return 'center';
 };
 
-class MovieGallery extends Component {
-	state = {
-		grezzi: [],
-		risolti: 0,
-		movies: [],
-		schede: {},
-		totale: null,
-		paginaOmdb: 1,
-		pagina: 0,
-		perSchermata: quantePerSchermata(this.props.vista === 'larga'),
-		isLoading: true,
-		caricandoAltri: false,
-		error: null,
-	};
+const MovieGallery = ({
+	title,
+	query,
+	sezione,
+	titoli,
+	vista,
+	onLista,
+	inLista,
+}) => {
+	const [grezzi, setGrezzi] = useState([]);
+	const [risolti, setRisolti] = useState(0);
+	const [caricati, setCaricati] = useState([]);
+	const [totaleCaricato, setTotaleCaricato] = useState(null);
+	const [schede, setSchede] = useState({});
+	const [paginaOmdb, setPaginaOmdb] = useState(1);
+	const [pagina, setPagina] = useState(0);
+	const [larghezza, setLarghezza] = useState(window.innerWidth);
+	const [isLoading, setIsLoading] = useState(() => Boolean(sezione || query));
+	const [caricandoAltri, setCaricandoAltri] = useState(false);
+	const [error, setError] = useState(null);
 
-	controller = null;
+	// la richiesta in corso: serve a 'caricaProssimaPagina', che parte da un
+	// clic e non dall'effetto. Non si vede sullo schermo, quindi e' un ref
+	const controller = useRef(null);
 
-	// una sezione per genere: prima la lista, poi i dettagli del primo gruppo
-	getSezione = async () => {
-		const { tipo } = this.props.sezione;
-		const grezzi = await getListaGenere(this.props.sezione);
-		const { movies, schede } = await risolviTitoli(
-			tipo,
-			grezzi.slice(0, PER_GRUPPO),
-		);
+	// con la prop 'titoli' la striscia e' gia' decisa da chi ci sta sopra:
+	// non c'e' niente da scaricare e niente da copiare in uno stato nostro
+	const movies = titoli ?? caricati;
+	const totale = titoli ? titoli.length : totaleCaricato;
 
-		this.setState({
-			grezzi,
-			risolti: Math.min(PER_GRUPPO, grezzi.length),
-			movies,
-			schede,
-			totale: grezzi.length,
-		});
-	};
-
-	// OMDb numera le pagine da 1 e ne restituisce dieci titoli ciascuna.
-	// 'Response: False' vuol dire 'non c'e' niente qui', non e' un errore di rete
-	chiediPagina = async (pagina, signal) => {
-		const response = await fetch(
-			omdbUrl({ s: this.props.query, page: pagina }),
-			{ signal },
-		);
-		if (!response.ok) {
-			throw new Error(`HTTP ${response.status}`);
-		}
-		const data = await response.json();
-		return data.Response === 'False' ? null : data;
-	};
+	// non e' uno stato: si ricalcola a ogni disegno dalla larghezza e dalla
+	// vista. L'unica cosa da sorvegliare e' la larghezza della finestra
+	const perSchermata = quantePerSchermata(vista === 'larga', larghezza);
 
 	// le schede arrivano dopo i poster: l'hover non deve aspettare la rete
-	caricaSchede = async (titoli) => {
+	const caricaSchede = useCallback(async (elenco) => {
 		const nuove = {};
 		await Promise.all(
-			titoli.map(async (film) => {
+			elenco.map(async (film) => {
 				try {
 					nuove[film.imdbID] = await getScheda(film.imdbID);
 				} catch {
@@ -112,165 +95,214 @@ class MovieGallery extends Component {
 				}
 			}),
 		);
-		this.setState((prev) => ({ schede: { ...prev.schede, ...nuove } }));
-	};
+		setSchede((prev) => ({ ...prev, ...nuove }));
+	}, []);
 
-	// una ricerca per titolo: la prima pagina subito, le altre quando servono
-	getRicerca = async (signal) => {
-		const data = await this.chiediPagina(1, signal);
+	// OMDb numera le pagine da 1 e ne restituisce dieci titoli ciascuna.
+	// 'Response: False' vuol dire 'non c'e' niente qui', non e' un errore di rete
+	const chiediPagina = useCallback(
+		async (numero, signal) => {
+			const response = await fetch(omdbUrl({ s: query, page: numero }), {
+				signal,
+			});
+			if (!response.ok) {
+				throw new Error(`HTTP ${response.status}`);
+			}
+			const data = await response.json();
+			return data.Response === 'False' ? null : data;
+		},
+		[query],
+	);
 
-		if (!data) {
-			this.setState({ grezzi: [], movies: [], schede: {}, totale: 0 });
+	// il caricamento iniziale, e ogni volta che cambia la ricerca o la sezione.
+	// Le due funzioni stanno dentro l'effetto perche' servono solo a lui
+	useEffect(() => {
+		if (!sezione && !query) {
 			return;
 		}
 
-		this.setState({
-			grezzi: [],
-			movies: data.Search,
-			schede: {},
-			totale: Number(data.totalResults) || data.Search.length,
-			paginaOmdb: 1,
-		});
+		const miaRichiesta = new AbortController();
+		controller.current = miaRichiesta;
 
-		await this.caricaSchede(data.Search);
-	};
+		// una sezione per genere: prima la lista, poi i dettagli del primo gruppo
+		const getSezione = async () => {
+			const nuoviGrezzi = await getListaGenere(sezione);
+			const primoGruppo = await risolviTitoli(
+				sezione.tipo,
+				nuoviGrezzi.slice(0, PER_GRUPPO),
+			);
 
-	// la lista arriva gia' pronta da Firestore: non c'e' niente da cercare,
-	// servono solo le schede del pannello che compare sopra la copertina.
-	// Le schede gia' caricate restano: togliere un titolo non le butta via
-	mostraLista = async () => {
-		const titoli = this.props.titoli ?? [];
+			setGrezzi(nuoviGrezzi);
+			setRisolti(Math.min(PER_GRUPPO, nuoviGrezzi.length));
+			setCaricati(primoGruppo.movies);
+			setSchede(primoGruppo.schede);
+			setTotaleCaricato(nuoviGrezzi.length);
+		};
 
-		this.setState((prev) => ({
-			grezzi: [],
-			movies: titoli,
-			totale: titoli.length,
-			// togliendo titoli la striscia si accorcia: se ero sull'ultima
-			// schermata e non esiste piu', torno a quella che esiste
-			pagina: Math.min(
-				prev.pagina,
-				Math.max(0, Math.ceil(titoli.length / prev.perSchermata) - 1),
-			),
-		}));
+		// una ricerca per titolo: la prima pagina subito, le altre quando servono
+		const getRicerca = async () => {
+			const data = await chiediPagina(1, miaRichiesta.signal);
 
-		await this.caricaSchede(titoli);
-	};
-
-	getMovies = async () => {
-		this.controller?.abort();
-		this.controller = new AbortController();
-		const { signal } = this.controller;
-
-		this.setState({ isLoading: true, error: null, pagina: 0 });
-
-		try {
-			if (this.props.titoli) {
-				await this.mostraLista();
-			} else if (this.props.sezione) {
-				await this.getSezione();
-			} else {
-				await this.getRicerca(signal);
+			if (!data) {
+				setGrezzi([]);
+				setCaricati([]);
+				setSchede({});
+				setTotaleCaricato(0);
+				return;
 			}
-		} catch (err) {
-			if (err.name !== 'AbortError') {
-				this.setState({ error: err.message });
+
+			setGrezzi([]);
+			setCaricati(data.Search);
+			setSchede({});
+			setTotaleCaricato(Number(data.totalResults) || data.Search.length);
+			setPaginaOmdb(1);
+
+			await caricaSchede(data.Search);
+		};
+
+		const getMovies = async () => {
+			setIsLoading(true);
+			setError(null);
+			setPagina(0);
+
+			try {
+				if (sezione) {
+					await getSezione();
+				} else {
+					await getRicerca();
+				}
+			} catch (err) {
+				if (err.name !== 'AbortError') {
+					setError(err.message);
+				}
+			} finally {
+				if (!miaRichiesta.signal.aborted) {
+					setIsLoading(false);
+				}
 			}
-		} finally {
-			if (!signal.aborted) {
-				this.setState({ isLoading: false });
-			}
+		};
+
+		getMovies();
+
+		return () => miaRichiesta.abort();
+	}, [query, sezione, caricaSchede, chiediPagina]);
+
+	// la lista cambia mentre la guardo: qui non c'e' niente da ricaricare,
+	// perche' i titoli arrivano gia' pronti. Servono solo le schede del
+	// pannello che compare sopra la copertina, e sono in cache
+	useEffect(() => {
+		if (!titoli) {
+			return;
 		}
-	};
 
-	// i titoli oltre il primo gruppo si chiedono solo quando servono davvero
-	risolviProssimoGruppo = async () => {
-		const { grezzi, risolti, movies, schede } = this.state;
+		const aggiornaSchede = async () => {
+			await caricaSchede(titoli);
+		};
+
+		aggiornaSchede();
+	}, [titoli, caricaSchede]);
+
+	// l'unico compito di questo effetto e' tenere aggiornata la larghezza:
+	// il numero di copertine lo ricava il render, non lui
+	useEffect(() => {
+		const misura = () => setLarghezza(window.innerWidth);
+
+		window.addEventListener('resize', misura);
+		return () => window.removeEventListener('resize', misura);
+	}, []);
+
+	// togliendo titoli dalla lista la striscia si accorcia: se ero sull'ultima
+	// schermata e non esiste piu', mostro quella che esiste. Si calcola qui
+	// invece di correggere lo stato, cosi' non serve un altro effetto
+	const ultimaPagina = Math.max(0, Math.ceil(movies.length / perSchermata) - 1);
+	const paginaVisibile = Math.min(pagina, ultimaPagina);
+
+	// i titoli oltre il primo gruppo si chiedono solo quando servono davvero.
+	// Restituisce quante copertine ci sono dopo il caricamento: chi l'ha
+	// chiamata ne ha bisogno subito, e il nuovo stato non e' ancora leggibile
+	const risolviProssimoGruppo = async () => {
 		const prossimi = grezzi.slice(risolti, risolti + PER_GRUPPO);
 		if (prossimi.length === 0) {
-			return;
+			return movies.length;
 		}
 
-		this.setState({ caricandoAltri: true });
+		setCaricandoAltri(true);
 		try {
-			const nuovi = await risolviTitoli(this.props.sezione.tipo, prossimi);
-			this.setState({
-				movies: [...movies, ...nuovi.movies],
-				schede: { ...schede, ...nuovi.schede },
-				risolti: risolti + prossimi.length,
-			});
+			const nuovi = await risolviTitoli(sezione.tipo, prossimi);
+
+			setCaricati((prev) => [...prev, ...nuovi.movies]);
+			setSchede((prev) => ({ ...prev, ...nuovi.schede }));
+			setRisolti(risolti + prossimi.length);
+
+			return movies.length + nuovi.movies.length;
 		} finally {
-			this.setState({ caricandoAltri: false });
+			setCaricandoAltri(false);
 		}
 	};
 
 	// la pagina successiva di OMDb: dieci titoli in piu' in coda alla striscia
-	caricaProssimaPagina = async () => {
-		const prossima = this.state.paginaOmdb + 1;
+	const caricaProssimaPagina = async () => {
+		const prossima = paginaOmdb + 1;
 
-		this.setState({ caricandoAltri: true });
+		setCaricandoAltri(true);
 		try {
-			const data = await this.chiediPagina(prossima, this.controller?.signal);
+			const data = await chiediPagina(prossima, controller.current?.signal);
 
 			// OMDb dichiara piu' risultati di quanti ne sappia servire:
 			// correggo il totale invece di promettere titoli che non arriveranno
 			if (!data) {
-				this.setState((prev) => ({ totale: prev.movies.length }));
-				return;
+				setTotaleCaricato(movies.length);
+				return movies.length;
 			}
 
-			this.setState((prev) => {
-				// lo stesso imdbID puo' ricomparire su due pagine, e due key
-				// uguali in React sono un guaio
-				const visti = new Set(prev.movies.map((film) => film.imdbID));
-				const nuovi = data.Search.filter((film) => !visti.has(film.imdbID));
-				return {
-					movies: [...prev.movies, ...nuovi],
-					paginaOmdb: prossima,
-				};
-			});
-			await this.caricaSchede(data.Search);
+			// lo stesso imdbID puo' ricomparire su due pagine, e due key
+			// uguali in React sono un guaio
+			const visti = new Set(movies.map((film) => film.imdbID));
+			const nuovi = data.Search.filter((film) => !visti.has(film.imdbID));
+
+			setCaricati((prev) => [...prev, ...nuovi]);
+			setPaginaOmdb(prossima);
+
+			await caricaSchede(data.Search);
+
+			return movies.length + nuovi.length;
 		} catch (err) {
 			// ricerca cambiata mentre caricavo: questi titoli non servono piu'
 			if (err.name !== 'AbortError') {
 				throw err;
 			}
+			return movies.length;
 		} finally {
-			this.setState({ caricandoAltri: false });
+			setCaricandoAltri(false);
 		}
 	};
 
-	avanti = async () => {
-		const { pagina, perSchermata, movies, grezzi, risolti, totale } =
-			this.state;
+	const avanti = async () => {
+		let quante = movies.length;
 
 		// la schermata che sto per mostrare deve avere i suoi titoli pronti
-		if ((pagina + 2) * perSchermata > movies.length) {
-			if (this.props.sezione) {
+		if ((paginaVisibile + 2) * perSchermata > movies.length) {
+			if (sezione) {
 				if (risolti < grezzi.length) {
-					await this.risolviProssimoGruppo();
+					quante = await risolviProssimoGruppo();
 				}
 			} else if (movies.length < totale) {
-				await this.caricaProssimaPagina();
+				quante = await caricaProssimaPagina();
 			}
 		}
 
 		// avanzo solo se la schermata successiva ha almeno una copertina
-		this.setState((prev) => ({
-			pagina:
-				(pagina + 1) * prev.perSchermata < prev.movies.length
-					? pagina + 1
-					: pagina,
-		}));
+		if ((paginaVisibile + 1) * perSchermata < quante) {
+			setPagina(paginaVisibile + 1);
+		}
 	};
 
-	indietro = () => this.setState({ pagina: Math.max(0, this.state.pagina - 1) });
+	const indietro = () => setPagina(Math.max(0, paginaVisibile - 1));
 
 	// il conteggio ha senso solo dopo una ricerca: accanto al titolo di una
 	// sezione non risponde a nessuna domanda
-	testoConteggio = () => {
-		const { totale, movies } = this.state;
-
-		if (this.props.sezione || this.props.titoli) {
+	const testoConteggio = () => {
+		if (sezione || titoli) {
 			return null;
 		}
 		if (totale === 0) {
@@ -282,132 +314,80 @@ class MovieGallery extends Component {
 		return `${totale} ${totale === 1 ? 'risultato' : 'risultati'}`;
 	};
 
-	// cambiando larghezza cambiano le copertine per schermata, quindi
-	// la pagina corrente non vorrebbe piu' dire la stessa cosa
-	aggiornaSchermata = () => {
-		const perSchermata = quantePerSchermata(this.props.vista === 'larga');
-		if (perSchermata !== this.state.perSchermata) {
-			this.setState({ perSchermata, pagina: 0 });
-		}
-	};
+	// quanti titoli posso ancora aggiungere: i grezzi non risolti in una
+	// sezione, le pagine OMDb non ancora chieste in una ricerca
+	const daVenire = sezione
+		? grezzi.length - risolti
+		: Math.max(0, (totale || 0) - movies.length);
+	const puoAvanzare =
+		(paginaVisibile + 1) * perSchermata < movies.length + daVenire;
+	const conteggio = isLoading || error ? null : testoConteggio();
 
-	componentDidMount() {
-		this.getMovies();
-		window.addEventListener('resize', this.aggiornaSchermata);
-	}
+	return (
+		<Container fluid as='section' className='mb-4'>
+			<div className='d-flex align-items-baseline gap-2'>
+				<h2 className='h5 mb-2'>{title}</h2>
+				{conteggio && <span className='text-secondary small'>{conteggio}</span>}
+			</div>
 
-	componentDidUpdate(prevProps) {
-		if (
-			prevProps.query !== this.props.query ||
-			prevProps.sezione !== this.props.sezione
-		) {
-			this.getMovies();
-		}
-		// la lista cambia mentre la guardo: aggiorno la striscia e basta,
-		// senza rimettere la rotella di caricamento
-		if (prevProps.titoli !== this.props.titoli) {
-			this.mostraLista();
-		}
-		if (prevProps.vista !== this.props.vista) {
-			this.aggiornaSchermata();
-		}
-	}
+			{isLoading && (
+				<Spinner animation='border' variant='light' role='status'>
+					<span className='visually-hidden'>Caricamento...</span>
+				</Spinner>
+			)}
 
-	componentWillUnmount() {
-		this.controller?.abort();
-		window.removeEventListener('resize', this.aggiornaSchermata);
-	}
+			{error && <Alert variant='danger'>Errore: {error}</Alert>}
 
-	render() {
-		const {
-			movies,
-			schede,
-			pagina,
-			perSchermata,
-			grezzi,
-			risolti,
-			totale,
-			isLoading,
-			caricandoAltri,
-			error,
-		} = this.state;
+			{!isLoading && !error && titoli && movies.length === 0 && (
+				<p className='text-secondary'>
+					La tua lista e&rsquo; vuota: aggiungi un titolo col{' '}
+					<strong>+</strong> che compare sopra la copertina.
+				</p>
+			)}
 
-		// quanti titoli posso ancora aggiungere: i grezzi non risolti in una
-		// sezione, le pagine OMDb non ancora chieste in una ricerca
-		const daVenire = this.props.sezione
-			? grezzi.length - risolti
-			: Math.max(0, (totale || 0) - movies.length);
-		const puoAvanzare = (pagina + 1) * perSchermata < movies.length + daVenire;
-		const conteggio = isLoading || error ? null : this.testoConteggio();
+			{!isLoading && !error && movies.length > 0 && (
+				<div className='pista' style={{ '--per-schermata': perSchermata }}>
+					<div
+						className='striscia'
+						style={{ transform: `translateX(-${paginaVisibile * 100}%)` }}
+					>
+						{movies.map((movie, indice) => (
+							<div className='posto' key={movie.imdbID}>
+								<SingleMovie
+									movie={movie}
+									scheda={schede[movie.imdbID]}
+									origine={origineDi(indice, perSchermata)}
+									onLista={onLista}
+									nellaLista={inLista?.has(movie.imdbID)}
+								/>
+							</div>
+						))}
+					</div>
 
-		return (
-			<Container fluid as='section' className='mb-4'>
-				<div className='d-flex align-items-baseline gap-2'>
-					<h2 className='h5 mb-2'>{this.props.title}</h2>
-					{conteggio && (
-						<span className='text-secondary small'>{conteggio}</span>
+					{paginaVisibile > 0 && (
+						<Button
+							className='freccia freccia-sx'
+							onClick={indietro}
+							aria-label='Titoli precedenti'
+						>
+							<FaChevronLeft />
+						</Button>
+					)}
+
+					{puoAvanzare && (
+						<Button
+							className='freccia freccia-dx'
+							onClick={avanti}
+							disabled={caricandoAltri}
+							aria-label='Altri titoli'
+						>
+							<FaChevronRight />
+						</Button>
 					)}
 				</div>
-
-				{isLoading && (
-					<Spinner animation='border' variant='light' role='status'>
-						<span className='visually-hidden'>Caricamento...</span>
-					</Spinner>
-				)}
-
-				{error && <Alert variant='danger'>Errore: {error}</Alert>}
-
-				{!isLoading && !error && this.props.titoli && movies.length === 0 && (
-					<p className='text-secondary'>
-						La tua lista e&rsquo; vuota: aggiungi un titolo col{' '}
-						<strong>+</strong> che compare sopra la copertina.
-					</p>
-				)}
-
-				{!isLoading && !error && movies.length > 0 && (
-					<div className='pista' style={{ '--per-schermata': perSchermata }}>
-						<div
-							className='striscia'
-							style={{ transform: `translateX(-${pagina * 100}%)` }}
-						>
-							{movies.map((movie, indice) => (
-								<div className='posto' key={movie.imdbID}>
-									<SingleMovie
-										movie={movie}
-										scheda={schede[movie.imdbID]}
-										origine={origineDi(indice, perSchermata)}
-										onLista={this.props.onLista}
-										nellaLista={this.props.inLista?.has(movie.imdbID)}
-									/>
-								</div>
-							))}
-						</div>
-
-						{pagina > 0 && (
-							<Button
-								className='freccia freccia-sx'
-								onClick={this.indietro}
-								aria-label='Titoli precedenti'
-							>
-								<FaChevronLeft />
-							</Button>
-						)}
-
-						{puoAvanzare && (
-							<Button
-								className='freccia freccia-dx'
-								onClick={this.avanti}
-								disabled={caricandoAltri}
-								aria-label='Altri titoli'
-							>
-								<FaChevronRight />
-							</Button>
-						)}
-					</div>
-				)}
-			</Container>
-		);
-	}
-}
+			)}
+		</Container>
+	);
+};
 
 export default MovieGallery;

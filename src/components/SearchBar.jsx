@@ -1,54 +1,54 @@
-import { Component } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Form } from 'react-bootstrap';
 
-class SearchBar extends Component {
-	state = {
-		testo: '',
-	};
+const SearchBar = ({ onSearch }) => {
+	const [testo, setTesto] = useState('');
 
-	timer = null;
+	// il timer non e' stato: cambiarlo non deve far ridisegnare niente, ma
+	// deve sopravvivere ai ridisegni. useRef e' esattamente questo, una
+	// scatola il cui contenuto resta fra un render e l'altro
+	const timer = useRef(null);
 
 	// sotto i tre caratteri OMDb risponde 'Too many results':
 	// meglio tornare alle sezioni che mostrare un errore
-	invia = (testo) => {
-		const pulito = testo.trim();
-		this.props.onSearch(pulito.length >= 3 ? pulito : '');
+	const invia = (valore) => {
+		const pulito = valore.trim();
+		onSearch(pulito.length >= 3 ? pulito : '');
 	};
 
 	// ogni tasto rimanda la ricerca di 400ms: senza l'attesa partirebbe
 	// una chiamata a OMDb per ogni lettera digitata
-	scrivi = (evento) => {
-		const testo = evento.target.value;
-		this.setState({ testo });
+	const scrivi = (evento) => {
+		const nuovo = evento.target.value;
+		setTesto(nuovo);
 
-		clearTimeout(this.timer);
-		this.timer = setTimeout(() => this.invia(testo), 400);
+		clearTimeout(timer.current);
+		timer.current = setTimeout(() => invia(nuovo), 400);
 	};
 
 	// con Invio si cerca subito, senza aspettare il timer
-	handleSubmit = (evento) => {
+	const handleSubmit = (evento) => {
 		evento.preventDefault();
-		clearTimeout(this.timer);
-		this.invia(this.state.testo);
+		clearTimeout(timer.current);
+		invia(testo);
 	};
 
-	componentWillUnmount() {
-		clearTimeout(this.timer);
-	}
-
-	render() {
-		return (
-			<Form onSubmit={this.handleSubmit}>
-				<Form.Control
-					type='search'
-					size='sm'
-					placeholder='Cerca un titolo'
-					value={this.state.testo}
-					onChange={this.scrivi}
-				/>
-			</Form>
-		);
-	}
-}
+	// l'unico compito di questo effetto e' la pulizia: se la barra sparisce
+	// mentre un timer e' in volo, la ricerca non deve partire nel vuoto
+	useEffect(() => {
+		return () => clearTimeout(timer.current);
+	}, []);
+	return (
+		<Form onSubmit={handleSubmit}>
+			<Form.Control
+				type='search'
+				size='sm'
+				placeholder='Cerca un titolo'
+				value={testo}
+				onChange={scrivi}
+			/>
+		</Form>
+	);
+};
 
 export default SearchBar;
