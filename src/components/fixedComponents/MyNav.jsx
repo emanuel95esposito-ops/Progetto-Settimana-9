@@ -1,7 +1,7 @@
 import { Button, Container, Nav, Navbar, NavDropdown } from 'react-bootstrap';
 import { FaBell, FaUser } from 'react-icons/fa';
 import { SiNetflix } from 'react-icons/si';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router';
 import logoNetflix from '../../assets/img/netflix-logo.svg';
 import SearchBar from '../SearchBar.jsx';
 

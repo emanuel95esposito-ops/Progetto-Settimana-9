@@ -1,5 +1,5 @@
 import { Button, Container } from 'react-bootstrap';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 // la rotta '*' finisce qui: un indirizzo che non esiste non deve lasciare
 // la pagina vuota, senza spiegazione

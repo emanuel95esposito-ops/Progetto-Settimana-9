@@ -1,4 +1,4 @@
-import { Navigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router';
 import MovieGallery from '../components/MovieGallery.jsx';
 
 // la ricerca vive nella parte dopo il punto interrogativo, /cerca?q=matrix:

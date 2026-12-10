@@ -1,6 +1,6 @@
 import { Component } from 'react';
 import { Alert } from 'react-bootstrap';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router';
 import './App.css';
 import GenresBar from './components/fixedComponents/GenresBar.jsx';
 import MyFooter from './components/fixedComponents/MyFooter.jsx';

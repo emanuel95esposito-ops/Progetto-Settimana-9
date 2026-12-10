@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 import MovieGallery from '../components/MovieGallery.jsx';
 import { trovaPerSlug } from '../data/sezioni.js';
 import NonTrovata from './NonTrovata.jsx';
