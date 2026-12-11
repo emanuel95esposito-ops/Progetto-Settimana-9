@@ -41,7 +41,6 @@ const MovieTrailer = ({ movieId, title, year }) => {
 				src={`https://www.youtube-nocookie.com/embed/${trailerKey}?autoplay=1&rel=0`}
 				title={`Trailer di ${title}`}
 				allow='autoplay; encrypted-media; fullscreen; picture-in-picture'
-				allowFullScreen
 			></iframe>
 		</Ratio>
 	);

@@ -49,7 +49,6 @@ const Guarda = () => {
 				src={`https://www.youtube-nocookie.com/embed/${scheda.trailerKey}?autoplay=1&rel=0`}
 				title={`Trailer di ${scheda.titolo}`}
 				allow='autoplay; encrypted-media; fullscreen; picture-in-picture'
-				allowFullScreen
 			></iframe>
 		</div>
 	);
