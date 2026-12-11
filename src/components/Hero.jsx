@@ -1,37 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button, Container } from 'react-bootstrap';
 import { FaInfoCircle, FaPlay } from 'react-icons/fa';
 import { Link } from 'react-router';
 import { tmdbImg } from '../data/config.js';
 import { getInEvidenza } from '../data/dettagli.js';
+import { useDati } from '../hooks/useDati.js';
 import MovieModal from './MovieModal.jsx';
 
 const Hero = () => {
-	const [titolo, setTitolo] = useState(null);
+	const { dati: titolo } = useDati(getInEvidenza);
 	const [modale, setModale] = useState(false);
-
-	useEffect(() => {
-		let annullato = false;
-
-		const carica = async () => {
-			try {
-				const trovato = await getInEvidenza();
-				if (!annullato) {
-					setTitolo(trovato);
-				}
-			} catch {
-				if (!annullato) {
-					setTitolo(null);
-				}
-			}
-		};
-
-		carica();
-
-		return () => {
-			annullato = true;
-		};
-	}, []);
 
 	if (!titolo) {
 		return null;

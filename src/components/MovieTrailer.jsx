@@ -1,42 +1,14 @@
-import { useEffect, useState } from 'react';
 import { Button, Ratio } from 'react-bootstrap';
 import { FaExternalLinkAlt, FaYoutube } from 'react-icons/fa';
 import { getScheda } from '../data/dettagli.js';
+import { useDati } from '../hooks/useDati.js';
 import Caricamento from './common/Caricamento.jsx';
 
 const MovieTrailer = ({ movieId, title, year }) => {
-	const [trailerKey, setTrailerKey] = useState(null);
-	const [isLoading, setIsLoading] = useState(true);
-
 	// la chiave del video sta gia' nella scheda che la galleria ha precaricato:
 	// quasi sempre questa chiamata non tocca la rete
-	useEffect(() => {
-		let annullato = false;
-
-		const getTrailer = async () => {
-			setIsLoading(true);
-			try {
-				const scheda = await getScheda(movieId);
-				if (!annullato) {
-					setTrailerKey(scheda.trailerKey);
-				}
-			} catch {
-				if (!annullato) {
-					setTrailerKey(null);
-				}
-			} finally {
-				if (!annullato) {
-					setIsLoading(false);
-				}
-			}
-		};
-
-		getTrailer();
-
-		return () => {
-			annullato = true;
-		};
-	}, [movieId]);
+	const { dati: scheda, isLoading } = useDati(getScheda, movieId);
+	const trailerKey = scheda?.trailerKey ?? null;
 
 	if (isLoading) {
 		return <Caricamento testo='Caricamento del trailer...' piccolo />;

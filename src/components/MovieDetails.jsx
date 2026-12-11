@@ -1,46 +1,18 @@
-import { useEffect, useState } from 'react';
 import { Badge, Col, Row } from 'react-bootstrap';
 import { getDettaglio, valido } from '../data/dettagli.js';
+import { useDati } from '../hooks/useDati.js';
 import Caricamento from './common/Caricamento.jsx';
 import Errore from './common/Errore.jsx';
 
 const MovieDetails = ({ movieId }) => {
-	const [dettaglio, setDettaglio] = useState(null);
-	const [isLoading, setIsLoading] = useState(true);
-	const [error, setError] = useState(null);
-
-	useEffect(() => {
-		const controller = new AbortController();
-
-		const getDetails = async () => {
-			setIsLoading(true);
-			setError(null);
-
-			try {
-				const data = await getDettaglio(movieId, controller.signal);
-				setDettaglio(data);
-			} catch (err) {
-				if (err.name !== 'AbortError') {
-					setError(err.message);
-				}
-			} finally {
-				if (!controller.signal.aborted) {
-					setIsLoading(false);
-				}
-			}
-		};
-
-		getDetails();
-
-		return () => controller.abort();
-	}, [movieId]);
+	const { dati: dettaglio, isLoading, errore } = useDati(getDettaglio, movieId);
 
 	if (isLoading) {
 		return <Caricamento />;
 	}
 
-	if (error) {
-		return <Errore>Errore: {error}</Errore>;
+	if (errore) {
+		return <Errore>Errore: {errore}</Errore>;
 	}
 
 	const generi = valido(dettaglio.Genre) ? dettaglio.Genre.split(', ') : [];

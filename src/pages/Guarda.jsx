@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { FaArrowLeft } from 'react-icons/fa';
 import { useNavigate, useParams } from 'react-router';
 import { getScheda } from '../data/dettagli.js';
 import Caricamento from '../components/common/Caricamento.jsx';
+import { useDati } from '../hooks/useDati.js';
 
 // il player sta su un indirizzo suo, /guarda/<id IMDb>, come su Netflix.
 // Quindi deve funzionare anche aperto a freddo in una scheda nuova: l'unica
@@ -12,41 +12,7 @@ const Guarda = () => {
 	const { id } = useParams();
 	const navigate = useNavigate();
 
-	const [scheda, setScheda] = useState(null);
-	const [isLoading, setIsLoading] = useState(true);
-	const [errore, setErrore] = useState(null);
-
-	// getScheda non accetta un signal, quindi al posto di AbortController
-	// uso una bandierina: se il componente sparisce prima che la risposta
-	// arrivi, i setState non vengono piu' chiamati
-	useEffect(() => {
-		let annullato = false;
-
-		const carica = async () => {
-			setIsLoading(true);
-			setErrore(null);
-			try {
-				const trovata = await getScheda(id);
-				if (!annullato) {
-					setScheda(trovata);
-				}
-			} catch (err) {
-				if (!annullato) {
-					setErrore(err.message);
-				}
-			} finally {
-				if (!annullato) {
-					setIsLoading(false);
-				}
-			}
-		};
-
-		carica();
-
-		return () => {
-			annullato = true;
-		};
-	}, [id]);
+	const { dati: scheda, isLoading, errore } = useDati(getScheda, id);
 
 	const indietro = (
 		<Button
