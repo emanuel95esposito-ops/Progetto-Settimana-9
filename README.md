@@ -216,6 +216,7 @@ che valga la pena proteggere.
 | `v2.1.0` | pagine TV Shows, Movies e Recently Added con i loro contenuti |
 | `v2.2.0` | sito pubblicato su GitHub Pages a ogni push |
 | `v2.3.0` | trailer a tutto schermo, voce di menu attiva evidenziata, componenti tutti a funzione con gli hook |
+| `v2.4.0` | riordino interno: due componenti comuni e due hook personalizzati |
 
 ## Crediti
 
